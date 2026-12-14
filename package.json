@@ -1,0 +1,13 @@
+{
+  "name": "fleet-suite-demo",
+  "private": true,
+  "description": "Deployment repository for the public Fleet Suite demo. Holds no application source.",
+  "type": "module",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "test": "node --test",
+    "guards:install": "node scripts/install-git-guards.mjs"
+  }
+}

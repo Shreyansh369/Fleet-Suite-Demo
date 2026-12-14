@@ -1,0 +1,3 @@
+# Same line endings on Windows and in CI: the scripts compare file
+# contents (hashes, the pinned tag) and must not see a stray CR.
+* text=auto eol=lf

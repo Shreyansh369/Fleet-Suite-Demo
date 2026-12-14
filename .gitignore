@@ -1,0 +1,28 @@
+# --- Local configuration and secrets ---------------------------------
+# Real values for local runs (config/demo.env.local) never reach git.
+config/*.local
+.env*
+
+# Keys and credentials of any kind. This repo commits no JSON except
+# package.json, so every other .json file (service-account keys, ADC
+# files, firebase-debug output) is ignored outright.
+*.json
+!/package.json
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+*deploy-key*
+
+# --- The product, checked out at the pinned tag ----------------------
+# Local scripts clone it into .tmp/product-<tag>; CI checks it out
+# into product/. Neither is ever committed: no application source
+# lives in this repository.
+product/
+.tmp/
+
+# --- Tooling ----------------------------------------------------------
+node_modules/
+*.log
+gitleaks-report*

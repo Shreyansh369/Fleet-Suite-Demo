@@ -1,0 +1,5 @@
+# sha256 of the demo Firebase project id (trimmed, lower-case).
+# The id itself is never committed: it lives in the GitHub secret
+# FIREBASE_PROJECT_ID and in config/demo.env.local only.
+# scripts/check-target.mjs refuses every project whose hash differs.
+0597ffe727d94cf1288ae33c9bcdd2216576361381864bb2029e91774ce93108
