@@ -17,7 +17,8 @@
  *   - an access token can be obtained (the login has not expired).
  *
  * The account email comes from Google's tokeninfo endpoint for a fresh
- * access token. It is printed for the owner to see, never stored.
+ * access token. It is printed for the owner to see, never stored. The
+ * token itself and the ADC file's path are never printed.
  */
 
 import { readFileSync } from "node:fs";
@@ -85,23 +86,32 @@ async function tokenEmail(token, fetchImpl) {
 
 /**
  * Prints the ADC account and quota project, and throws unless they
- * pass the checks above. Returns { account, quotaProject, file }.
+ * pass the checks above. Returns { account, quotaProject }.
  */
 export async function assertAdc(expectedHash, { env = process.env, fetchImpl = fetch } = {}) {
   const { file, fromVariable } = adcFilePath(env);
 
+  /*
+   * The file's path is never printed (CLAUDE.md: no script echoes
+   * environment values, tokens or credential paths); only where it
+   * comes from.
+   */
   console.log("\n== Application Default Credentials (used by the seed)");
-  console.log(`   file:          ${file}${fromVariable ? " (from GOOGLE_APPLICATION_CREDENTIALS)" : ""}`);
+  console.log(`   source:        ${fromVariable ? "GOOGLE_APPLICATION_CREDENTIALS" : "the gcloud configuration folder"}`);
 
   let credentials;
   try {
     credentials = JSON.parse(readFileSync(file, "utf8"));
   } catch {
-    throw new Error(`No readable ADC file at ${file}. Run: gcloud auth application-default login (docs/setup.md).`);
+    throw new Error(
+      `No readable ADC file in ${fromVariable ? "GOOGLE_APPLICATION_CREDENTIALS" : "the gcloud configuration folder"}. Run: gcloud auth application-default login (docs/setup.md).`,
+    );
   }
 
   const quotaProject = String(credentials.quota_project_id ?? "").trim() || "(none)";
-  console.log(`   type:          ${credentials.type ?? "(none)"}`);
+  /* Only the kind of login is shown, never anything else from the file. */
+  const kind = String(credentials.type ?? "(none)");
+  console.log(`   type:          ${kind}`);
   console.log(`   quota project: ${quotaProject}`);
 
   /* A key file is refused before it is used for anything. */
@@ -122,5 +132,5 @@ export async function assertAdc(expectedHash, { env = process.env, fetchImpl = f
   }
 
   console.log(`   account:       ${account}`);
-  return { account, quotaProject, file };
+  return { account, quotaProject };
 }

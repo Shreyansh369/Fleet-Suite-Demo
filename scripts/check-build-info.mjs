@@ -28,6 +28,6 @@ runMain(async () => {
   const problems = checkServedBuildInfo(info, { projectId, version, gitSha: args.values["--git-sha"] });
   if (problems.length > 0) throw new Error(`build-info.json does not match:\n  - ${problems.join("\n  - ")}`);
 
-  console.log(`check-build-info: ${file} is a demo build of version ${version} for the target project.`);
+  console.log(`check-build-info: build-info.json is a demo build of version ${version} for the target project.`);
   return 0;
 }, "Usage: node scripts/check-build-info.mjs --file <path> --project <id> --version <x.y.z> [--git-sha <sha>]");

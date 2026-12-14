@@ -147,11 +147,32 @@ console; the redeploy restores them.
 
 ## Scheduled resets stopped
 
-GitHub runs schedules from `main` only, and pauses them in a public
-repository after **60 days without any commit**. Actions → reset-demo shows
-a banner; click **Enable workflow**. Any commit to `main` also keeps it
-alive. When a scheduled run fails, GitHub emails the person who last
-changed the workflow's schedule; check Actions → reset-demo now and then.
+**Why:** Fleet-Suite-Demo is a public repository, and GitHub **disables
+scheduled workflows in public repositories after 60 days without
+repository activity** (no commits). Schedules also run from `main` only.
+A disabled reset-demo means visitors' data is no longer wiped.
+
+**Check:** GitHub → Fleet-Suite-Demo → **Actions** → **reset-demo** (left
+column).
+
+- A yellow banner "This scheduled workflow is disabled because there hasn't
+  been activity in this repository for at least 60 days", or a
+  *Disabled* label, means it has stopped.
+- Otherwise, the newest run should be a *schedule* run less than about
+  6 hours old, with a green tick.
+
+**Re-enable:** on the same page, **Enable workflow** (or "…" → Enable
+workflow). Then **Run workflow** (branch `main`) once, so the data is fresh
+now rather than at the next 6-hour mark. A merged PR to `main` (any change)
+also restarts the 60-day clock; a manual run may not count as activity.
+
+When a scheduled run fails, GitHub emails the person who last changed the
+workflow's schedule; the monthly check below catches the rest.
+
+**Monthly reminder (first working day of each month):** Actions →
+reset-demo: enabled, last scheduled run under 6 h old and green; if no
+commit has reached `main` in the last 45 days, merge a small PR (for
+example a note in this runbook) to restart the 60-day clock.
 
 ## Where things are
 

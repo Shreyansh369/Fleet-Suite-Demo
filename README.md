@@ -77,7 +77,8 @@ scripts/                     Node .mjs only, Windows-compatible
   git-guard/check-push.mjs   the guard: Fleet-Suite-Demo only, no force-push
   lib/                       shared helpers
 .github/
-  workflows/verify-pin.yml   PRs: this repo's tests; the product at the pin (verify, demo build)
+  workflows/pr-checks.yml    every PR: this repo's tests, no secrets (public repo)
+  workflows/verify-pin.yml   pushes to branches here: the product at the pin (verify, demo build)
   workflows/deploy-demo.yml  manual, or a merged pin bump: build, guard, deploy, smoke, reset
   workflows/reset-demo.yml   every 6 hours and manual: reset and verify
   actions/product-setup/     checks out and installs the product at the pin (read-only key)

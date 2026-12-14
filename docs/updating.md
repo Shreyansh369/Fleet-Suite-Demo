@@ -28,12 +28,16 @@ Nothing in this repository ever writes to Fleet-Suite-Production.
    A Claude Code session does this on its session branch; it does not push
    until you say "push".
 
-4. **`verify-pin` passes on the PR.** It checks out the new tag with the
-   read-only deploy key, runs the product's own `pnpm verify` (lint,
+4. **`verify-pin` passes on the PR.** It runs on the push of the PR's
+   branch (a branch of this repository; the repository is public, and
+   workflows triggered by a pull request hold no secrets) and shows on the
+   PR. It checks out the new tag with the read-only deploy key, runs the product's own `pnpm verify` (lint,
    typecheck, unit tests, rules tests on the emulators, build), builds it as
    a demo with dummy `demo-` configuration and checks `out/build-info.json`
-   (mode `demo`, the new version, the tag's commit). `repo-tests` runs this
-   repository's own tests. If either fails, do not merge.
+   (mode `demo`, the new version, the tag's commit). `repo-tests`
+   (`pr-checks.yml`, on the PR itself) runs this repository's own tests,
+   including its public-repository workflow rules. If either fails, do not
+   merge.
 
 5. **You merge.** Branch protection requires both checks and a PR.
 

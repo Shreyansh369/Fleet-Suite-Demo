@@ -200,6 +200,29 @@ to time; if one of these options is missing, tell the session which.
 
 ## E. GitHub (for D4)
 
+### E0. Public-repository hardening (do this first)
+
+Fleet-Suite-Demo is public, so anyone can open a pull request. These three
+settings keep its secrets and Google access away from anyone else's code:
+
+**(a) Fork pull requests need your approval.** Settings → Actions →
+General → *Approval for running fork pull request workflows from
+contributors* → **Require approval for all external contributors** → Save.
+(`pr-checks` holds no secrets anyway; this also stops strangers from using
+your Actions minutes.)
+
+**(b) The `demo` environment deploys from `main` only.** Settings →
+Environments → `demo` (create it as in E2 if it does not exist yet) →
+*Deployment branches and tags* → **Selected branches and tags** → Add rule
+→ `main`. Only `main` can then reach the deploy credentials, the passwords
+and the project id; `deploy-demo` and `reset-demo` run from `main` only.
+
+**(c) Workflow permissions default to read-only.** Settings → Actions →
+General → *Workflow permissions* → **Read repository contents and packages
+permissions**, and leave *Allow GitHub Actions to create and approve pull
+requests* unticked → Save. Each workflow asks for `id-token: write` itself
+where it needs it (deploy and reset only).
+
 ### E1. Read-only deploy key for the product
 
 On your machine (`-N ""` means no passphrase; the key only ever reads):
@@ -232,9 +255,8 @@ type %USERPROFILE%\fsd-deploy-key.pub
 
 Fleet-Suite-Demo → Settings → Environments → **New environment** → `demo`:
 
-- **Deployment branches and tags**: *Selected branches and tags* → add `main`.
-  (Fleet-Suite-Demo is a **public** repository; this rule is what keeps the
-  deploy credentials away from any other branch.)
+- **Deployment branches and tags**: *Selected branches and tags* → `main`
+  (E0 b).
 - **No required reviewers**: the scheduled reset must run unattended. The
   deploy is gated by the PR review of `product-version` instead.
 - **Environment variables** (values are public anyway):
@@ -275,11 +297,9 @@ the default branch, enforcement **Active**:
 - Restrict deletions; Block force pushes.
 - Require a pull request before merging.
 - Require status checks to pass: `repo-tests` now; add `verify-pin` after G.
-
-### E4. Actions defaults
-
-Settings → Actions → General → Workflow permissions: **Read repository
-contents** (the workflows ask for `id-token: write` themselves where needed).
+  (`repo-tests` runs on the PR itself; `verify-pin` runs on the push of the
+  PR's branch, which must be a branch of this repository, and shows on the
+  PR. A PR from a fork never gets `verify-pin`, so it cannot be merged.)
 
 ---
 

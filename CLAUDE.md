@@ -88,13 +88,37 @@ no service-account key files, locally or in CI (CI uses Workload Identity
 Federation). If WIF cannot be set up, stop and propose options; never
 switch silently to a long-lived key. Run gitleaks before every push.
 
-## 7. Synthetic data only
+## 7. Public repository: nothing secret in a PR run or a log
+
+Fleet-Suite-Demo is **public** (free Actions minutes for the scheduled
+reset). Anyone can open a pull request, and a `pull_request` workflow runs
+the PR's own code. Therefore:
+
+- **Never use `pull_request_target`**, in any workflow or action.
+- A workflow triggered by `pull_request` references **no secret**, no
+  `environment:`, no `id-token`, and has `permissions: contents: read`
+  only. Checks that need a secret (verify-pin needs the read-only deploy
+  key) run on `push` to this repository's own branches instead; forks
+  cannot push here, and the result still shows on the PR.
+- Secrets reach a workflow **only** as `${{ secrets.NAME }}`, as the whole
+  value of an `env:` or `with:` entry, so GitHub masks them. Never inline a
+  secret in a `run:` script.
+- **No script or workflow echoes environment values, tokens, passwords or
+  credential/ADC paths.** No `set -x`, no `printenv`, no bare `env`; `echo`
+  only writes computed values to `$GITHUB_OUTPUT`. Scripts may print the
+  project id, the ADC account and quota project (the owner asked for
+  those), and the commands they run (which never carry secrets).
+- `tests/workflows.test.mjs` enforces these rules; never weaken it.
+- The `demo` environment is restricted to `main`, and fork PR workflows
+  need approval (docs/setup.md, E0).
+
+## 8. Synthetic data only
 
 All demo data comes from the product's synthetic generator
 (`pnpm demo:seed`). Never add real names, phone numbers, licence numbers
 or photos.
 
-## 8. Free tiers only
+## 9. Free tiers only
 
 The demo runs on Firebase Spark and Cloudinary Free, with no billing
 attached. If something needs billing, stop and explain the problem, a
@@ -112,6 +136,10 @@ free-tier alternative, a paid alternative and the trade-off.
   `DEMO_OPS_PASSWORD` and `NEXT_PUBLIC_DEMO_PASSWORD_HINT` hold the same
   value. Rotating it means changing all three, rebuilding, redeploying,
   then resetting.
+- The repository stays public. CI reaches Google only through Workload
+  Identity Federation bound to repository id 1494231306 and environment
+  `demo`; the deployer service account has the six roles in docs/setup.md
+  (F3), Service Usage Consumer included.
 - pnpm script arguments follow `--`: `pnpm demo:seed -- --project <id> …`.
 - `pnpm build:check` is the product guard before a deploy.
 
