@@ -179,4 +179,4 @@ node scripts\local-reset.mjs --apply
 
 | Date | Pin | Tester | Sections passed | Notes |
 |---|---|---|---|---|
-| 2026-12-14 | v0.1.0 | owner | 1 | first deploy (D3); part 2 in progress, waiting for the first indexes to build; tester's device in Asia/Calcutta (see S20) |
+| 2026-12-14 | v0.1.0 | owner (browser checks by Claude in Chrome, normal tab) | 1, 2, 3, 4 (roles = §5), 7 pass; §4 print opens the dialog, PDF not saved; §6 partly (sizes 67 KB / 10 KB, random names; folder and large-photo shrink not checked) | first deploy (D3); waited for indexes; device in Asia/Calcutta (S20). Product bugs S21–S24, smaller issues S25–S30 in docs/product-requests.md. Open: Cloudinary folder, >1,600 px upload, save a PDF; §8 reset; §9 |
