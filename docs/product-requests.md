@@ -13,7 +13,7 @@ v0.1.0 ends at S19).
 | S20 | open: for the Stage 2 list | 2026-12-14, D3 acceptance of v0.1.0 | Parse form date/time inputs in the business time zone, not the device zone |
 | S21 | open: **bug** | 2026-12-14, D3 | Return form: the default return time is below the input's minimum, so "Complete return" is blocked |
 | S22 | open: **bug (money)** | 2026-12-14, D3 | Payment tab: "Outstanding before fees" leaves out return charges |
-| S23 | open: bug, **to confirm** | 2026-12-14, D3 | Agreement: staff name reported under the renter's signature |
+| S23 | open: layout (not a bug) | 2026-12-14, D3 | Agreement: more space between each signature label and the next signature line |
 | S24 | open: **bug (reporting)** | 2026-12-14, D3 | Finance: a past rental is counted by the date it was recorded, not the rental's dates |
 | S25 | open: minor | 2026-12-14, D3 | Finance: long-hire rent is labelled "Rental Extension" |
 | S26 | open | 2026-12-14, D3 | Fleet: Rented/Overdue can be set by hand and then disagree with the rentals (Fleet Overdue 1, dashboard Overdue 2) |
@@ -21,6 +21,9 @@ v0.1.0 ends at S19).
 | S28 | open: UX | 2026-12-14, D3 | Screen fixes: customer save message, checkout payment fields, return damage icon, Extend preview, Staff load time |
 | S29 | open: demo data | 2026-12-14, D3 | Demo dataset: two customers share each of two names |
 | S30 | open: optional | 2026-12-14, D3 | Login: demo account cards sign in directly in one click |
+| S31 | open: **bug** | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
+| S32 | open: **bug** | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
+| S33 | open: print | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
 
 ## S20 — parse date/time inputs in the business time zone
 
@@ -41,6 +44,11 @@ business zone.
 
 **Example (D3):** a pickup typed as Dec 15, 10:00 on a device in
 `Asia/Calcutta` was stored and shown as Dec 14, 11:30 PM New York time.
+
+**Seen on the printed agreement (D3, same device):** the booked pickup
+printed as **11:30 PM**, while the checkout on the same day printed as
+**12:34 PM**. The pickup was typed and converted from the device zone;
+the checkout time is the real moment it happened.
 
 **Demo impact until then:** testers outside the business zone judge
 bookings by dates, not hours (docs/acceptance.md). Not a blocker for the
@@ -77,19 +85,19 @@ before fees" showed **$96.00**.
 including return adjustments. Test: return with a charge, then both views
 show the same amount.
 
-## S23 — staff name under the renter's signature (bug, to confirm)
+## S23 — space between signature labels and signature lines (layout)
 
-**Reported:** the printed agreement shows the staff member's name (the
-seeded "Sam Brightwater") where the renter's name belongs.
+**First reported** as the staff member's name under the renter's
+signature. **Checked by the owner on a saved PDF (D3): not a bug.** The
+renter's drawn signature sits above **RENTER SIGNATURE**, and the staff
+member's name sits above **OWNER SIGNATURE**. Because each label is
+close to the next signature line, the staff name reads as if it belongs
+to the renter's label.
 
-**Code at v0.1.0:** the renter column (`components/agreement-sheet.tsx`,
-around lines 850–880) draws the renter's signature image, or the typed
-renter name, above "RENTER SIGNATURE"; the next column prints
-`checkedOutBy` (the staff member). So the caption or the layout may be
-what confuses. **Needs a screenshot** of the signature area before
-changing anything; if the staff column has no caption of its own, give it
-one ("CHECKED OUT BY") and print the renter's name under the renter's
-signature.
+**Requested:** more vertical space between each signature label and the
+next signature line, so every name or signature clearly belongs to the
+label under it. Code: `components/agreement-sheet.tsx`, around lines
+850–890 at v0.1.0.
 
 ## S24 — Finance counts a past rental on the day it was recorded (bug, reporting)
 
@@ -151,3 +159,51 @@ shared password; the visitor then presses *Sign in*
 (`docs/demo-integration.md`, suggested tour). **Optional request:** sign in
 directly on the click. A contract change for the demo only if the login
 flow's behaviour changes.
+
+---
+
+The following were found on the agreement saved as a PDF (owner, D3,
+2026-12-14, a 4-page PDF from Chrome's "Save as PDF").
+
+## S31 — the agreement never names the business (bug)
+
+**Seen:** the agreement header shows the product logo and the contact
+line, but never the business's `displayName` or `legalName`. The
+document doesn't say which business the renter contracts with.
+
+**Requested:** print the business's legal name (falling back to its
+display name) in the agreement header, and again beside **OWNER
+SIGNATURE**. Code: `components/agreement-sheet.tsx` (the header around
+line 200 and the signature block around line 884 at v0.1.0). Test: an
+agreement renders the settings' legal name in both places.
+
+## S32 — odometer labels ignore the distance unit default (bug)
+
+**Seen:** the agreement labels read **KM OUT / KM IN / TOTAL KM**.
+
+**Code at v0.1.0:** `components/agreement-sheet.tsx`, around line 192:
+the unit is "miles" only if `agreement.odometerOut.unit === "mi"`, and
+otherwise always "km". It never falls back to
+`settings.distanceUnitDefault` (`lib/settings/defaults.ts`).
+
+**Requested:** labels follow the unit recorded at checkout; when none is
+recorded, use `settings.distanceUnitDefault`. Test: one agreement with
+the unit recorded as miles, and one with no unit and a "mi" default,
+both print miles.
+
+## S33 — agreement print layout and demo marking (print)
+
+**Seen:** the on-screen demo banner prints over page 1, and section boxes
+split across page breaks.
+
+**Requested:**
+- In print, hide on-screen banners and notices (the demo banner, the
+  time-zone notice and similar).
+- In demo mode only, print one small line in the agreement header:
+  **"DEMO — SAMPLE DOCUMENT, NOT VALID"**.
+- Use `break-inside: avoid` on the agreement's sections, so no box
+  splits across pages.
+
+Test: a print-media check (for example Playwright `emulateMedia({ media:
+"print" })`) that the banner is hidden and the demo line appears only in
+demo mode.
