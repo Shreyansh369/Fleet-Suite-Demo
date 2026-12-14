@@ -21,6 +21,20 @@ into the PR that moved the pin.
   in the product's `docs/stage-1-report.md`).
 - Reset when you are done (section 8); the reset deletes everything you
   entered.
+- **After a deploy that adds Firestore indexes** (always the first deploy),
+  the composite indexes take several minutes to build. Until then some
+  screens (Approvals, for example) say "The query requires an index. That
+  index is currently building". Wait until Firebase console → Firestore →
+  Indexes shows every index **Enabled**, then test. It is a fault only if
+  the message persists after that.
+- **Testers outside the business's time zone.** The demo business is in
+  `America/New_York`. A tester whose device is in another zone (for example
+  `Asia/Calcutta`) sees the product's time-zone notice, and the product
+  reads date/time **inputs in the device's zone** while it shows times in
+  the business's zone (as designed at v0.1.0; product request S20 in
+  `docs/product-requests.md`). Judge bookings, extensions and returns by
+  their **dates**, not their hours, and do not report hour offsets as
+  failures.
 
 The two demo logins are on the login page (one click fills in the email
 and the shared password): **Operations staff**
@@ -165,4 +179,4 @@ node scripts\local-reset.mjs --apply
 
 | Date | Pin | Tester | Sections passed | Notes |
 |---|---|---|---|---|
-| | v0.1.0 | | | first deploy (D3) |
+| 2026-12-14 | v0.1.0 | owner | 1 | first deploy (D3); part 2 in progress, waiting for the first indexes to build; tester's device in Asia/Calcutta (see S20) |
