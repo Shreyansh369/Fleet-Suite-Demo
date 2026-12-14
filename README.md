@@ -86,13 +86,14 @@ docs/
   setup.md                   one-time console steps (Firebase, ADC, Cloudinary, GitHub, WIF)
   runbook.md                 resets, passwords, vandalism, quota, offline, rollback
   updating.md                how a new product tag reaches the demo
+  acceptance.md              checklist after every pin bump (live demo, roles, uploads, reset, isolation)
 tests/                       node:test tests for the scripts
 ```
 
 The workflows stay switched off until phase D4 (repository variable
 `DEMO_AUTOMATION_ENABLED`); until then everything runs from the owner's
-machine with the `local-*` scripts. Coming in later phases:
-`docs/acceptance.md` (D3) and `docs/prospect-access.md` (D5).
+machine with the `local-*` scripts. Coming in phase D5:
+`docs/prospect-access.md`.
 
 ## First steps on a new clone (Windows Command Prompt)
 
