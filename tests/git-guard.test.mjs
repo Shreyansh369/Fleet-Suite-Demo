@@ -120,12 +120,16 @@ test("the installed hook refuses other remotes, URL rewrites, force-pushes and d
 
     /*
      * The real remote cannot be reached from a test, so the installed
-     * wrapper is run the way git runs it: name and URL as arguments,
-     * ref updates on stdin, real commits from this repository.
+     * guard is run the way the wrapper runs it: name and URL as
+     * arguments, ref updates on stdin, real commits from this repository.
+     * It is started with node directly, not through the sh wrapper:
+     * Command Prompt has no `sh` on PATH (Git for Windows keeps its own),
+     * and the wrapper itself is already exercised by the real pushes
+     * above, which git runs through its own shell on every platform.
      */
-    const hook = path.join(work, ".git", "hooks", "pre-push");
+    const guard = path.join(work, ".git", "hooks", "fleet-suite-demo-check-push.mjs");
     const runHook = (stdin) =>
-      spawnSync("sh", [hook, "origin", "https://github.com/Shreyansh369/Fleet-Suite-Demo"], { cwd: work, input: stdin, encoding: "utf8" });
+      spawnSync(process.execPath, [guard, "origin", "https://github.com/Shreyansh369/Fleet-Suite-Demo"], { cwd: work, input: stdin, encoding: "utf8" });
     const zero = "0".repeat(40);
     const first = git(work, "rev-parse", "HEAD").stdout.trim();
     writeFileSync(path.join(work, "b.txt"), "2\n");
