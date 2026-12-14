@@ -32,7 +32,7 @@ new tag vX.Y.Z  ───────────────►  PR changes pro
 The product promises a stable interface for this repository in its
 `docs/demo-integration.md`; a change to it comes with a minor version
 bump, so moving the pin is always a deliberate, reviewed step.
-See `docs/updating.md` (written in phase D1).
+See `docs/updating.md`.
 
 ## Who may change what
 
@@ -51,25 +51,47 @@ the demo (see `CLAUDE.md`).
 ## Layout
 
 ```
-CLAUDE.md                  rules for every session (read first)
-README.md                  this file
-product-version            the pinned Fleet-Suite-Production tag
-package.json               no dependencies; `node --test` runs the tests
+CLAUDE.md                    rules for every session (read first)
+README.md                    this file
+product-version              the pinned Fleet-Suite-Production tag
+package.json                 no dependencies; `node --test` runs the tests
 config/
-  demo-project.sha256      sha256 of the demo Firebase project id (never the id)
-  demo.env.example         every non-secret variable, with placeholders
-  demo.env.local           (gitignored) the real values, on the owner's machine
-scripts/
-  install-git-guards.mjs   installs the pre-push guard (run once per clone)
-  git-guard/check-push.mjs the guard: Fleet-Suite-Demo only, no force-push
-tests/                     node:test tests for the scripts
+  demo-project.sha256        sha256 of the demo Firebase project id
+  demo.env.example           every non-secret variable, with placeholders
+  demo.env.local             (gitignored) the real values, on the owner's machine
+scripts/                     Node .mjs only, Windows-compatible
+  check-target.mjs           sha256(project id) must equal config/demo-project.sha256
+  check-adc.mjs              prints the ADC account and quota project; refuses key files
+  check-demo-env.mjs         checks the demo configuration (local file or CI variables)
+  fetch-product.mjs          clones the pinned tag into .tmp/product-<tag>, read-only
+  local-build.mjs            clone → install → demo build → build-info → product guard
+  local-deploy.mjs           local-build → guards → shows the deploy → typed id → deploy → smoke test
+  local-seed.mjs             --init-demo or --reset; dry run unless --apply
+  local-reset.mjs            the same as local-seed --reset
+  local-offline.mjs          takes the demo offline (hosting:disable), after the guard
+  local-emulators.mjs        local Auth + Firestore emulators, for rehearsals
+  smoke.mjs                  checks the live site and its build-info.json
+  check-build-info.mjs       checks a build's build-info.json (CI)
+  read-pin.mjs               prints the pinned tag (CI)
+  install-git-guards.mjs     installs the pre-push guard (once per clone)
+  git-guard/check-push.mjs   the guard: Fleet-Suite-Demo only, no force-push
+  lib/                       shared helpers
+.github/
+  workflows/verify-pin.yml   PRs: this repo's tests; the product at the pin (verify, demo build)
+  workflows/deploy-demo.yml  manual, or a merged pin bump: build, guard, deploy, smoke, reset
+  workflows/reset-demo.yml   every 6 hours and manual: reset and verify
+  actions/product-setup/     checks out and installs the product at the pin (read-only key)
+docs/
+  setup.md                   one-time console steps (Firebase, ADC, Cloudinary, GitHub, WIF)
+  runbook.md                 resets, passwords, vandalism, quota, offline, rollback
+  updating.md                how a new product tag reaches the demo
+tests/                       node:test tests for the scripts
 ```
 
-Added in phase D1: `scripts/check-target.mjs`, `fetch-product.mjs`,
-`local-build.mjs`, `local-deploy.mjs`, `local-seed.mjs`,
-`local-reset.mjs`; the workflows `verify-pin.yml`, `deploy-demo.yml`,
-`reset-demo.yml`; and `docs/` (setup, runbook, updating, acceptance,
-prospect access).
+The workflows stay switched off until phase D4 (repository variable
+`DEMO_AUTOMATION_ENABLED`); until then everything runs from the owner's
+machine with the `local-*` scripts. Coming in later phases:
+`docs/acceptance.md` (D3) and `docs/prospect-access.md` (D5).
 
 ## First steps on a new clone (Windows Command Prompt)
 
@@ -79,4 +101,4 @@ node scripts\install-git-guards.mjs
 node --test
 ```
 
-Requires Node.js 22 and Git for Windows.
+Requires Node.js 22 and Git for Windows; `docs/setup.md` lists the rest.

@@ -1,0 +1,114 @@
+# verify-pin — on every pull request.
+#
+# 1. repo-tests: this repository's own tests (node --test). Always runs;
+#    needs no secrets.
+# 2. verify-pin: checks out Fleet-Suite-Production at the tag in
+#    product-version (read-only deploy key), runs the product's own
+#    `pnpm verify` (lint, typecheck, unit tests, rules tests on the
+#    emulators, build), then builds it as a demo with dummy "demo-"
+#    configuration and checks out/build-info.json.
+#
+# verify-pin stays off until phase D4: it runs only once the repository
+# variable DEMO_AUTOMATION_ENABLED is "true" (set it after the deploy key
+# secret PRODUCT_REPO_DEPLOY_KEY exists; docs/setup.md).
+#
+# Read-only: no secrets but the deploy key, no Google credentials, no
+# deploy. The dummy configuration never reaches any Firebase project.
+name: verify-pin
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: This repository's tests
+        run: node --test
+      - name: check-target refuses a dummy project id
+        run: |
+          # The acceptance proof that only the demo project passes.
+          if node scripts/check-target.mjs --project demo-not-the-demo-project; then
+            echo "check-target accepted a dummy id" >&2; exit 1
+          fi
+          if FIREBASE_PROJECT_ID=some-other-project node scripts/check-target.mjs; then
+            echo "check-target accepted another project" >&2; exit 1
+          fi
+
+  verify-pin:
+    if: vars.DEMO_AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Read the pin
+        id: pin
+        run: |
+          echo "tag=$(node scripts/read-pin.mjs)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node scripts/read-pin.mjs --version)" >> "$GITHUB_OUTPUT"
+
+      - name: Product setup
+        id: product
+        uses: ./.github/actions/product-setup
+        with:
+          tag: ${{ steps.pin.outputs.tag }}
+          ssh-key: ${{ secrets.PRODUCT_REPO_DEPLOY_KEY }}
+          java: "true"
+
+      - name: pnpm verify (the product's own checks, as its CI runs them)
+        working-directory: product
+        env:
+          # The product's CI builds without Firebase configuration, as a
+          # production build (its .github/workflows/ci.yml at the tag).
+          NEXT_PUBLIC_INSTANCE_MODE: production
+          FLEET_SUITE_INSTANCE: ci
+        run: pnpm verify
+
+      - name: Demo build with dummy configuration
+        working-directory: product
+        env:
+          NEXT_PUBLIC_INSTANCE_MODE: demo
+          FLEET_SUITE_INSTANCE: demo
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-fleet-suite-ci
+          NEXT_PUBLIC_FIREBASE_API_KEY: demo-api-key
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-fleet-suite-ci.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "1234567890"
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:1234567890:web:democi
+          NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: demo-cloud
+          NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: demo-preset
+          NEXT_PUBLIC_DEMO_ADMIN_EMAIL: demo-admin@fleet-suite-demo.example.com
+          NEXT_PUBLIC_DEMO_OPS_EMAIL: demo-ops@fleet-suite-demo.example.com
+          NEXT_PUBLIC_DEMO_PASSWORD_HINT: demo-ci-password
+          NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "false"
+        # Without GITHUB_SHA the product records its own commit in
+        # build-info.json (it would otherwise record this repository's).
+        run: env -u GITHUB_SHA pnpm build
+
+      - name: build-info says demo, the dummy project and the pinned version
+        run: >
+          node scripts/check-build-info.mjs
+          --file product/out/build-info.json
+          --project demo-fleet-suite-ci
+          --version "${{ steps.pin.outputs.version }}"
+          --git-sha "${{ steps.product.outputs.commit }}"
+
+      - name: The product's guard accepts this build for demo mode
+        working-directory: product
+        run: pnpm build:check -- --project demo-fleet-suite-ci --confirm demo-fleet-suite-ci --mode demo

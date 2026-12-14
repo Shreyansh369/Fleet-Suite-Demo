@@ -127,6 +127,18 @@ free-tier alternative, a paid alternative and the trade-off.
 ## Useful commands
 
 ```bash
-node scripts/install-git-guards.mjs   # once per clone
-node --test                           # this repository's tests
+node scripts/install-git-guards.mjs            # once per clone
+node --test                                     # this repository's tests
+node scripts/check-target.mjs --project <id>    # is this the demo project?
+
+# Rehearse against the emulators (no Google login; "demo-" ids only):
+node scripts/local-emulators.mjs                # terminal 1, until Ctrl+C
+node scripts/local-seed.mjs --init-demo --apply --emulator --env <emulator env file>
+node scripts/local-reset.mjs --apply --emulator --env <emulator env file>
+node scripts/local-build.mjs --emulator --env <emulator env file>
+node scripts/local-deploy.mjs --dry-run --env <env file>   # builds and guards; never deploys
 ```
+
+Commands against the real demo project (`local-seed`/`local-reset` with
+`--apply`, `local-deploy` without `--dry-run`, `local-offline`) are run by
+the owner only, on their machine, after seeing the dry run.

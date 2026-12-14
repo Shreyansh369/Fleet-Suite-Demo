@@ -1,0 +1,80 @@
+# reset-demo — every 6 hours (and on demand), deletes whatever visitors
+# entered in the demo and rewrites the product's synthetic dataset.
+#
+# Free-tier budget (docs/runbook.md): one reset deletes and writes about
+# 650 documents (at most 800) and reads them back once; 4 resets a day is
+# at most 3,200 writes and 3,200 deletes, inside Spark's 20,000 / 20,000.
+#
+# Stays off until phase D4: the job runs only once the repository
+# variable DEMO_AUTOMATION_ENABLED is "true" (docs/setup.md). GitHub runs
+# schedules from the default branch only, and pauses them after 60 days
+# without repository activity (docs/runbook.md).
+name: reset-demo
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation only
+
+# The same group as deploy-demo: a reset never runs during a deploy.
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    if: vars.DEMO_AUTOMATION_ENABLED == 'true'
+    environment: demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Read the pin
+        id: pin
+        run: echo "tag=$(node scripts/read-pin.mjs)" >> "$GITHUB_OUTPUT"
+
+      - name: check-target (sha256 of FIREBASE_PROJECT_ID)
+        run: node scripts/check-target.mjs
+
+      - name: Check the seed passwords
+        env:
+          NEXT_PUBLIC_DEMO_PASSWORD_HINT: ${{ vars.DEMO_PASSWORD_HINT }}
+          DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+          DEMO_OPS_PASSWORD: ${{ secrets.DEMO_OPS_PASSWORD }}
+        run: node scripts/check-demo-env.mjs --purpose seed
+
+      - name: Product setup
+        uses: ./.github/actions/product-setup
+        with:
+          tag: ${{ steps.pin.outputs.tag }}
+          ssh-key: ${{ secrets.PRODUCT_REPO_DEPLOY_KEY }}
+
+      - name: Google credentials (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Reset the demo data (the seed verifies after writing)
+        working-directory: product
+        env:
+          DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+          DEMO_OPS_PASSWORD: ${{ secrets.DEMO_OPS_PASSWORD }}
+        run: pnpm demo:seed -- --project "$FIREBASE_PROJECT_ID" --confirm "$FIREBASE_PROJECT_ID" --reset
+
+      - name: Verify the demo data
+        working-directory: product
+        run: pnpm demo:verify -- --project "$FIREBASE_PROJECT_ID" --confirm "$FIREBASE_PROJECT_ID"
