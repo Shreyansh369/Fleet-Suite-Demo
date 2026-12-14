@@ -1,0 +1,63 @@
+# Checks out Fleet-Suite-Production at the pinned tag into product/,
+# read-only, and installs its dependencies with the toolchain it
+# declares (docs/demo-integration.md at the tag: Node 22, pnpm from
+# its packageManager field).
+#
+# The checkout uses the read-only deploy key PRODUCT_REPO_DEPLOY_KEY
+# (a repository secret, passed in by the caller) and keeps no
+# credentials afterwards. Nothing in this repository ever pushes to
+# the product.
+name: Product setup
+description: Check out the product at the pinned tag and install it
+inputs:
+  tag:
+    description: The pinned tag (from product-version)
+    required: true
+  ssh-key:
+    description: The private half of the read-only deploy key
+    required: true
+  java:
+    description: Also set up Java 21 (only for the product's emulator tests)
+    required: false
+    default: "false"
+outputs:
+  commit:
+    description: The product commit the tag points to
+    value: ${{ steps.commit.outputs.commit }}
+runs:
+  using: composite
+  steps:
+    - name: Check out Fleet-Suite-Production at the pinned tag (read-only)
+      uses: actions/checkout@v5
+      with:
+        repository: Shreyansh369/Fleet-Suite-Production
+        ref: ${{ inputs.tag }}
+        ssh-key: ${{ inputs.ssh-key }}
+        path: product
+        persist-credentials: false
+
+    - name: Record the product commit
+      id: commit
+      shell: bash
+      run: echo "commit=$(git -C product rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+    - uses: pnpm/action-setup@v4
+      with:
+        package_json_file: product/package.json
+
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        cache: pnpm
+        cache-dependency-path: product/pnpm-lock.yaml
+
+    - if: inputs.java == 'true'
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: "21"
+
+    - name: pnpm install --frozen-lockfile
+      shell: bash
+      working-directory: product
+      run: pnpm install --frozen-lockfile

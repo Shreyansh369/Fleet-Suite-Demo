@@ -1,0 +1,41 @@
+# pr-checks — on every pull request, including PRs from forks.
+#
+# This repository is PUBLIC. A pull_request workflow runs code from the
+# PR's branch, so it must hold nothing worth stealing: no secrets, no
+# `environment:`, no `id-token: write`, read-only permissions.
+# tests/workflows.test.mjs fails if any of that appears here, or if any
+# workflow uses pull_request_target.
+#
+# The product checks for a pin change (verify-pin) need the read-only
+# deploy key, so they run on pushes to this repository's own branches
+# instead (verify-pin.yml); their result shows on the PR all the same.
+name: pr-checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: This repository's tests (incl. the public-repository workflow rules)
+        run: node --test
+      - name: check-target refuses a dummy project id
+        run: |
+          # The acceptance proof that only the demo project passes.
+          if node scripts/check-target.mjs --project demo-not-the-demo-project; then
+            echo "check-target accepted a dummy id" >&2; exit 1
+          fi
+          if FIREBASE_PROJECT_ID=some-other-project node scripts/check-target.mjs; then
+            echo "check-target accepted another project" >&2; exit 1
+          fi

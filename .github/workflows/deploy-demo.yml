@@ -1,0 +1,134 @@
+# deploy-demo — builds the pinned product tag as the demo, deploys it to
+# the demo Firebase project, smoke-tests it and resets the demo data.
+#
+# Runs on a manual dispatch, and on a push to main that changes
+# product-version (a merged pin bump; docs/updating.md).
+#
+# Stays off until phase D4: the job runs only once the repository
+# variable DEMO_AUTOMATION_ENABLED is "true" (docs/setup.md).
+#
+# Safety, in order: check-target (sha256 of the project id) → the
+# configuration check → build → build-info check → the product's guard
+# (pnpm build:check) → Google credentials (Workload Identity Federation;
+# no key files) → deploy of firestore:rules, firestore:indexes and
+# hosting only, with --project explicit.
+name: deploy-demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [product-version]
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation only
+
+# Deploy and reset never overlap, and a running one is never cancelled.
+concurrency:
+  group: demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEMO_AUTOMATION_ENABLED == 'true'
+    environment: demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      # The build's NEXT_PUBLIC_* values, each mapped explicitly from the
+      # `demo` environment, so nothing unnamed reaches the bundle.
+      NEXT_PUBLIC_INSTANCE_MODE: demo
+      FLEET_SUITE_INSTANCE: demo
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
+      NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
+      NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.RECAPTCHA_ENTERPRISE_SITE_KEY }}
+      NEXT_PUBLIC_PRODUCT_NAME: ${{ vars.PRODUCT_NAME }}
+      NEXT_PUBLIC_DEMO_ADMIN_EMAIL: ${{ vars.DEMO_ADMIN_EMAIL }}
+      NEXT_PUBLIC_DEMO_OPS_EMAIL: ${{ vars.DEMO_OPS_EMAIL }}
+      NEXT_PUBLIC_DEMO_PASSWORD_HINT: ${{ vars.DEMO_PASSWORD_HINT }}
+      NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "false"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Read the pin
+        id: pin
+        run: |
+          echo "tag=$(node scripts/read-pin.mjs)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node scripts/read-pin.mjs --version)" >> "$GITHUB_OUTPUT"
+
+      - name: check-target (sha256 of FIREBASE_PROJECT_ID)
+        run: node scripts/check-target.mjs
+
+      - name: Check the demo configuration
+        env:
+          DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+          DEMO_OPS_PASSWORD: ${{ secrets.DEMO_OPS_PASSWORD }}
+        run: |
+          node scripts/check-demo-env.mjs --purpose build
+          node scripts/check-demo-env.mjs --purpose seed
+
+      - name: Product setup
+        id: product
+        uses: ./.github/actions/product-setup
+        with:
+          tag: ${{ steps.pin.outputs.tag }}
+          ssh-key: ${{ secrets.PRODUCT_REPO_DEPLOY_KEY }}
+
+      - name: Build (demo mode)
+        working-directory: product
+        # Without GITHUB_SHA the product records its own commit.
+        run: env -u GITHUB_SHA pnpm build
+
+      - name: build-info names the demo project, demo mode and the pinned version
+        run: >
+          node scripts/check-build-info.mjs
+          --file product/out/build-info.json
+          --version "${{ steps.pin.outputs.version }}"
+          --git-sha "${{ steps.product.outputs.commit }}"
+
+      - name: The product's guard (deny list, --confirm, build matches target)
+        working-directory: product
+        run: pnpm build:check -- --project "$FIREBASE_PROJECT_ID" --confirm "$FIREBASE_PROJECT_ID" --mode demo
+
+      - name: Google credentials (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: check-target again, right before the deploy
+        run: node scripts/check-target.mjs
+
+      - name: Deploy (firestore:rules, firestore:indexes, hosting only)
+        working-directory: product
+        run: pnpm exec firebase deploy --project "$FIREBASE_PROJECT_ID" --only firestore:rules,firestore:indexes,hosting --non-interactive
+
+      - name: Smoke test
+        run: >
+          node scripts/smoke.mjs
+          --version "${{ steps.pin.outputs.version }}"
+          --git-sha "${{ steps.product.outputs.commit }}"
+
+      - name: Reset the demo data
+        working-directory: product
+        env:
+          DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+          DEMO_OPS_PASSWORD: ${{ secrets.DEMO_OPS_PASSWORD }}
+        run: pnpm demo:seed -- --project "$FIREBASE_PROJECT_ID" --confirm "$FIREBASE_PROJECT_ID" --reset
+
+      - name: Verify the demo data
+        working-directory: product
+        run: pnpm demo:verify -- --project "$FIREBASE_PROJECT_ID" --confirm "$FIREBASE_PROJECT_ID"
