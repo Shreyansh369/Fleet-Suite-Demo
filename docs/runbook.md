@@ -137,6 +137,16 @@ Disable workflow.
 **Back online:** `node scripts\local-deploy.mjs` (or Actions →
 deploy-demo), then re-enable reset-demo.
 
+## After a deploy: indexes still building
+
+A deploy that adds or changes Firestore composite indexes (always the first
+one) returns before Google has built them. For several minutes, screens
+whose queries need them show "The query requires an index. That index is
+currently building". Nothing is wrong: watch Firebase console → Firestore →
+Indexes until every index is **Enabled**. Run `docs/acceptance.md` only then.
+If an index stays *Building* for more than about an hour, or shows an error,
+redeploy (`node scripts\local-deploy.mjs`) and tell the session.
+
 ## Roll back a bad release
 
 Fastest: Firebase console → Hosting → Release history → the previous

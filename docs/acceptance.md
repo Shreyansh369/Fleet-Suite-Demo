@@ -1,0 +1,182 @@
+# Acceptance checklist
+
+Run after **every pin bump** (and after the first deploy) against the live
+demo at `https://fleet-suite-demo.web.app`. It proves that the deployed
+version works end to end on demo data, that the roles hold, that uploads
+stay small, that a reset cleans up, and that the demo is isolated.
+
+Record each run in the **Runs** table at the end, and paste the table
+into the PR that moved the pin.
+
+**Rules while testing**
+- Synthetic data only: `@example.com` / `@example.test` emails, 555-01xx
+  phone numbers, `DEMO-` licence numbers, invented names. Never type real
+  personal data.
+- Photos: only pictures you made yourself that show no people, faces,
+  number plates or documents (for example a drawing saved from Paint, or
+  a photo of a plain object). The dataset's own sample licence cards are
+  fine. Never use pictures from the internet.
+- Book only vehicles whose status is **Available**, and never a second
+  future booking on a vehicle that already has one (known limitation S18
+  in the product's `docs/stage-1-report.md`).
+- Reset when you are done (section 8); the reset deletes everything you
+  entered.
+- **After a deploy that adds Firestore indexes** (always the first deploy),
+  the composite indexes take several minutes to build. Until then some
+  screens (Approvals, for example) say "The query requires an index. That
+  index is currently building". Wait until Firebase console → Firestore →
+  Indexes shows every index **Enabled**, then test. It is a fault only if
+  the message persists after that.
+- **Testers outside the business's time zone.** The demo business is in
+  `America/New_York`. A tester whose device is in another zone (for example
+  `Asia/Calcutta`) sees the product's time-zone notice, and the product
+  reads date/time **inputs in the device's zone** while it shows times in
+  the business's zone (as designed at v0.1.0; product request S20 in
+  `docs/product-requests.md`). Judge bookings, extensions and returns by
+  their **dates**, not their hours, and do not report hour offsets as
+  failures.
+
+The two demo logins are on the login page (one click fills in the email
+and the shared password): **Operations staff**
+`demo-ops@fleet-suite-demo.example.com` and **Administrator**
+`demo-admin@fleet-suite-demo.example.com`.
+
+---
+
+## 1. The live build is the pinned version, for the demo project
+
+From the repository folder (Command Prompt):
+
+```bat
+node scripts\smoke.mjs --project fleet-suite-demo --version 0.1.0
+node scripts\check-target.mjs --project fleet-suite-demo
+```
+
+- [ ] `smoke: passed.` (`/` and `/login` answer 200; `/build-info.json`
+      names the project, mode `demo`, instance `demo`, version from
+      `product-version` without the `v`)
+- [ ] `check-target` accepts the project named in the live
+      `build-info.json`, i.e. `config/demo-project.sha256` matches the
+      deployed project (isolation check, recorded in section 9).
+
+## 2. Banner and logins
+
+Open the site in a private/incognito window.
+
+- [ ] A **demo banner** is visible on the login screen and after signing in.
+- [ ] The login screen shows both demo accounts and "Password: …".
+- [ ] One click on **Operations staff**, then **Sign in** → the dashboard.
+- [ ] Sign out; one click on **Administrator**, then **Sign in** → the
+      dashboard, with **Finance**, **Settings**, **Staff** and
+      **Approvals** in the navigation.
+
+## 3. Operations walk-through
+
+Signed in as **Operations staff**. Each line names the
+`feature-parity.md` row it covers.
+
+| | Step | Parity row |
+|---|---|---|
+| [ ] | Dashboard shows fleet counts, two overdue rentals, upcoming pickups, an insurance renewal | Dashboard |
+| [ ] | **Fleet** → filter *Available* → open a vehicle; search by plate works | Fleet |
+| [ ] | **Customers** → create `Test Prospect`, email `test.prospect@example.test`, phone `555-0142`, licence `DEMO-123456`, a country and expiry, and a licence photo (your own picture); search finds it | Customers |
+| [ ] | **New booking** for that customer on an **Available** vehicle, 3 days: a quote appears (cheapest daily/weekly mix) | Bookings |
+| [ ] | **Checkout** that booking: odometer, fuel, one **photo**, a damage mark, a **drawn signature**, a **payment** → the vehicle shows *Rented*; the agreement opens | Checkout, Payments |
+| [ ] | **Extend** that rental by 2 days → re-priced; the extra amount is added | Extension |
+| [ ] | **Return** it: fuel, a cleaning charge → the balance due shows on the Payment tab | Return |
+| [ ] | **Payment** on the long hire (the rental picked up about 39 days ago): the balance includes the accrued rent; take a payment | Payments |
+| [ ] | **Request a cancellation** of another upcoming booking (with a reason) → it says it went to Approvals | Bookings, Approvals |
+| [ ] | **Request a daily-rate discount** on a booking (e.g. $10.00 off, with a reason) → charged in full until approved | Discounts |
+| [ ] | **Past rental** entry for a customer: recorded; the vehicle keeps its status | Past rentals |
+| [ ] | **Expenses** → record one (category, vendor, vehicle, note) | Expenses |
+| [ ] | Open a **rental file**: agreement, licence, photos, payments | Agreements & rental file |
+
+## 4. Administrator walk-through
+
+Sign out; sign in as **Administrator**.
+
+| | Step | Parity row |
+|---|---|---|
+| [ ] | **Approvals** lists your cancellation and discount requests, plus the seeded backdated return and payment correction | Approvals |
+| [ ] | **Reject** is disabled until a note is typed | Approvals |
+| [ ] | Approve the **cancellation** → the booking appears in the cancelled list | Bookings, Approvals |
+| [ ] | Approve the **discount** → open the booking: the quote is re-priced | Discounts |
+| [ ] | Open an **agreement** → print to PDF works; the approved seeded agreement is frozen | Agreements & rental file |
+| [ ] | **Finance** loads: invoiced, received, expenses, margin, outstanding for the month; your expense counts; **open a bill** | Finance, Expenses |
+| [ ] | **Settings** screen loads (business name, currency, time zone, terms) | Settings |
+| [ ] | **Staff** lists the two demo accounts and the seeded sign-up awaiting approval | Auth & staff |
+| [ ] | **Fleet**: the vehicle in *Cleaning* shows two damage marks from its last return; mark it *Available* | Fleet |
+| [ ] | (Optional) **Google sign-in** with your own Google account → "pending approval" screen; the reset removes this account | Auth & staff |
+
+## 5. Roles hold
+
+Signed in as **Operations staff**:
+
+- [ ] **Finance** and **Settings** are not in the navigation.
+- [ ] Typing `https://fleet-suite-demo.web.app/finance` in the address bar
+      does not show finance figures (refused or redirected).
+- [ ] The same for `/settings`.
+- [ ] **Staff** management is not available.
+
+## 6. Uploads are small and contained
+
+In the demo **Cloudinary** console → Media Library → folder
+`fleet-suite-demo`, open the photos you uploaded in section 3:
+
+- [ ] Each is at most **350 KB**.
+- [ ] Each is at most **1,600 px** on its longest side.
+- [ ] Each is in the folder `fleet-suite-demo` with a random public ID.
+- [ ] Only JPEG/PNG/WebP files are there.
+
+Upload at least one large picture (for example a 4,000 × 3,000 drawing
+saved from Paint as PNG) to see the browser shrink it.
+
+## 7. Nothing is claimed that does not exist
+
+- [ ] No **refund** action anywhere (refunds are not a feature).
+- [ ] No **email delivery receipts or tracking** (not implemented; the
+      agreement is sent from the office's own mail).
+- [ ] *Import* (`feature-parity.md`) is a command-line script for a
+      business's own inventory; it is not part of the demo and is never
+      run against it.
+
+## 8. A reset removes what a prospect entered
+
+Note two things you created: the customer `Test Prospect`, and (if you did
+the optional step) your Google account. Then:
+
+```bat
+node scripts\local-reset.mjs
+node scripts\local-reset.mjs --apply
+```
+
+(after D4: Actions → reset-demo → Run workflow).
+
+- [ ] The dry run lists the extra documents and Auth users to delete.
+- [ ] `--apply` ends with `Done: --reset applied and verified.`
+- [ ] **Customers** → search `Test Prospect`: not found.
+- [ ] Your Google account can no longer sign in to a workspace (it is
+      gone; signing in again only creates a new pending request).
+- [ ] Both demo logins still work with the shared password.
+- [ ] The booking you checked out is back to the seeded state.
+
+## 9. Isolation
+
+- [ ] `config/demo-project.sha256` matches the project in the live
+      `build-info.json` (section 1: smoke test project match plus
+      `check-target`).
+- [ ] **Demo credentials fail on every production instance.** For each
+      Fleet Suite production instance you run (none exists yet at
+      v0.1.0), open its login page and try both demo emails with the
+      shared password: each must fail ("no account" or "wrong
+      password"), and a production build shows no demo banner or demo
+      login buttons. Never try this against the original client
+      application or its project.
+
+---
+
+## Runs
+
+| Date | Pin | Tester | Sections passed | Notes |
+|---|---|---|---|---|
+| 2026-12-14 | v0.1.0 | owner (browser checks by Claude in Chrome, normal tab) | 1, 2, 3, 4 (roles = §5), 7 pass; §4 print opens the dialog, PDF not saved; §6 partly (sizes 67 KB / 10 KB, random names; folder and large-photo shrink not checked) | first deploy (D3); waited for indexes; device in Asia/Calcutta (S20). Product bugs S21–S24, smaller issues S25–S30 in docs/product-requests.md. Open: Cloudinary folder, >1,600 px upload, save a PDF; §8 reset; §9 |
