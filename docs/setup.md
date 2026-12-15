@@ -16,6 +16,9 @@ have no Firebase, Google or GitHub-settings access and never do these steps.
 All commands are for **Windows Command Prompt** (`cmd.exe`), not
 PowerShell. Paste one block at a time.
 
+**Status (2026-12-15):** A–D done (D3); E0–E3, F and G done (D4). The
+workflow runs that close D4 are recorded in `docs/acceptance.md`.
+
 The demo project id is `fleet-suite-demo`, served at
 `https://fleet-suite-demo.web.app`. Nothing here needs a billing account; if
 any console asks you to add one or to "upgrade", stop and tell the session.
@@ -291,11 +294,13 @@ Fleet-Suite-Demo → Settings → Environments → **New environment** → `demo
 
 ### E3. Protect `main`
 
-Settings → Rules → Rulesets → **New branch ruleset**: name `main`, target
-the default branch, enforcement **Active**:
+Settings → Rules → Rulesets → **New branch ruleset** (or edit the existing
+one: this repository's is named `protect-main`), target the default
+branch, enforcement **Active**:
 
 - Restrict deletions; Block force pushes.
-- Require a pull request before merging.
+- Require a pull request before merging, with **0** required approvals
+  (the owner merges their own PRs).
 - Require status checks to pass: `repo-tests` now; add `verify-pin` after G.
   (`repo-tests` runs on the PR itself; `verify-pin` runs on the push of the
   PR's branch, which must be a branch of this repository, and shows on the
