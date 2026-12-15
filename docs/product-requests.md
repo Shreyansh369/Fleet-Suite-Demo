@@ -15,8 +15,8 @@ them on the live demo.
 
 **v0.1.2** (pinned from 2026-12-16) contains the fixes for S35–S41,
 S43–S47, S50, S51 and S52 (its CHANGELOG and `docs/v0.1.2-report.md`).
-They are marked "in v0.1.2" until the acceptance run checks them on the
-live demo.
+The acceptance run of 2026-12-16 (docs/acceptance.md) checked them on
+the live demo.
 
 | Id | Status | Found | Request |
 |---|---|---|---|
@@ -34,25 +34,27 @@ live demo.
 | S31 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
 | S32 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
 | S33 | **fixed in v0.1.1**, verified 2026-12-15 (5-page PDF) | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
-| S35 | in v0.1.2, to verify | 2026-12-15, v0.1.1 re-run | The scroll wheel over a focused number input changes its value (25.00 → 24.99) |
-| S36 | in v0.1.2, to verify | 2026-12-15 | Success messages appear at the top of the page while the user is at the bottom |
-| S37 | in v0.1.2, to verify | 2026-12-15 | A vehicle with an active rental can be set to Available/Maintenance from Fleet, bypassing the return |
-| S38 | in v0.1.2, to verify | 2026-12-15 | Cancelled-bookings list shows device-zone times first, business-zone times on revisit |
-| S39 | in v0.1.2, to verify (not a money bug: the deposit was held; Finance now shows it) | 2026-12-15 | Checkout asked for a $200 deposit; Finance shows Deposit Held $0.00 |
-| S40 | in v0.1.2, to verify | 2026-12-15 | Payment Amount and past-booking "Rental charged" don't pre-fill from the computed figure |
-| S41 | in v0.1.2, to verify | 2026-12-15 | Past-booking payment methods omit Check; should use the business's till methods |
+| S35 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15, v0.1.1 re-run | The scroll wheel over a focused number input changes its value (25.00 → 24.99) |
+| S36 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | Success messages appear at the top of the page while the user is at the bottom |
+| S37 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | A vehicle with an active rental can be set to Available/Maintenance from Fleet, bypassing the return |
+| S38 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | Cancelled-bookings list shows device-zone times first, business-zone times on revisit |
+| S39 | fixed in v0.1.2 (not a money bug); "$200.00 held" verified 2026-12-16 once the range covers today (S54) | 2026-12-15 | Checkout asked for a $200 deposit; Finance shows Deposit Held $0.00 |
+| S40 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | Payment Amount and past-booking "Rental charged" don't pre-fill from the computed figure |
+| S41 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | Past-booking payment methods omit Check; should use the business's till methods |
 | S42 | Stage 2 | 2026-12-15 | Phone numbers are not normalised on save |
-| S43 | in v0.1.2, to verify | 2026-12-15 | The agreement window's top is clipped under the demo banner |
-| S44 | in v0.1.2, to verify | 2026-12-15 | Dashboard KPIs show "—" for 5–9 s on first load |
-| S45 | in v0.1.2, to verify | 2026-12-15 | Required fields without a marker; browser bubbles instead of inline errors |
-| S46 | in v0.1.2, to verify | 2026-12-15 | Small alignment, truncation and casing issues |
-| S47 | in v0.1.2, to verify | 2026-12-15 | Clipping and horizontal scroll at ~1078 px; input font size below 768 px |
+| S43 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | The agreement window's top is clipped under the demo banner |
+| S44 | in v0.1.2, accepted 2026-12-16 (skeletons; figures at 4.2–4.5 s from India); re-measure from the US | 2026-12-15 | Dashboard KPIs show "—" for 5–9 s on first load |
+| S45 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | Required fields without a marker; browser bubbles instead of inline errors |
+| S46 | **fixed in v0.1.2**, verified 2026-12-16 (dates; "Long-hire rent" casing not checked) | 2026-12-15 | Small alignment, truncation and casing issues |
+| S47 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15 | Clipping and horizontal scroll at ~1078 px; input font size below 768 px |
 | S48 | deferred (design decision) | 2026-12-15 | Breakpoints, mobile tables, visual refresh, dead auth CSS |
 | S49 | Stage 2 (policy) | 2026-12-15 | Early-return billing as a business setting |
-| S50 | in v0.1.2, to verify (3 pages) | 2026-12-15, v0.1.1 PDF | Keeping sections whole leaves large blank areas; the agreement is now 5 pages |
-| S51 | in v0.1.2, to verify | 2026-12-15, v0.1.1 PDF | Agreement Date in follows the extension, but its charges stay at checkout ($135 printed, $205 owed) |
-| S52 | in v0.1.2, to verify | 2026-12-15, v0.1.1 PDF | Owner signature caption nests parentheses |
+| S50 | **fixed in v0.1.2**, verified 2026-12-16 (3 pages) | 2026-12-15, v0.1.1 PDF | Keeping sections whole leaves large blank areas; the agreement is now 5 pages |
+| S51 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15, v0.1.1 PDF | Agreement Date in follows the extension, but its charges stay at checkout ($135 printed, $205 owed) |
+| S52 | **fixed in v0.1.2**, verified 2026-12-16 | 2026-12-15, v0.1.1 PDF | Owner signature caption nests parentheses |
 | S53 | deferred (design; decide with S48) | 2026-12-16 | The app asks for the Inter font but never loads it, so most visitors see a fallback font |
+| S54 | open: **bug (time zone)**; group with S20 | 2026-12-16, v0.1.2 run | Finance's date range ends at the device's "today", not the business's, so today's entries are hidden |
+| S55 | open: print | 2026-12-16, v0.1.2 PDF | The app's grey page background prints below the agreement on page 3 |
 
 ## S20 — parse date/time inputs in the business time zone
 
@@ -78,6 +80,11 @@ business zone.
 printed as **11:30 PM**, while the checkout on the same day printed as
 **12:34 PM**. The pickup was typed and converted from the device zone;
 the checkout time is the real moment it happened.
+
+**Seen again (v0.1.2 run, 2026-12-16, same device zone):** a past
+booking typed as Nov 3, 10:00 shows as **Nov 2** in History, again
+because the typed time is read in the device's zone. Finance's date range
+has a related problem (S54).
 
 **Demo impact until then:** testers outside the business zone judge
 bookings by dates, not hours (docs/acceptance.md). Not a blocker for the
@@ -427,3 +434,33 @@ either self-host Inter (for example `next/font/local`, which serves the
 font from the app's own origin and keeps the Content Security Policy as
 it is), or switch on purpose to a system font stack and drop the Inter
 request. Deferred until the owner decides on the design.
+
+---
+
+The following were found in the acceptance run of v0.1.2 on the live
+demo (2026-12-16, browser checks by Claude in Chrome for the owner, and
+the owner's PDF check; device in `Asia/Calcutta`).
+
+## S54 — Finance's date range uses the device's "today" (bug, time zone)
+
+**Seen:** the Finance screen's default date range ends at the device's
+local "today" (Asia/Calcutta) instead of the business's (America/New_York).
+Today's DEMO-118 entries (checkout, deposit, extension, adjustment,
+payment) were hidden until "To" was set to Dec 16 by hand. With the
+range extended, the deposit line read "$200.00 held" correctly (S39).
+
+**Requested:** compute the bounds of every Finance range, the default and
+a custom one, with `zonedDayBounds` in the business's time zone, so a
+day means the business's day whatever the device's zone. Group with S20
+(date/time inputs in the business zone). Test: with a device zone ahead
+of the business zone, entries made in the business's "today" appear in
+the default range.
+
+## S55 — grey background printed under the agreement (print)
+
+**Seen:** on page 3 of the printed agreement, the app's grey page
+background prints below the agreement card.
+
+**Requested:** a white page background in print (for example the `body`
+and app containers set to white under `@media print`). Extend the print
+test to check the background colour.
