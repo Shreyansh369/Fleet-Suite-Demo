@@ -13,6 +13,11 @@ found while making v0.1.1), so this list goes on at S35.
 S21–S33; the acceptance re-run of 2026-12-15 (docs/acceptance.md) checked
 them on the live demo.
 
+**v0.1.2** (pinned from 2026-12-16) contains the fixes for S35–S41,
+S43–S47, S50, S51 and S52 (its CHANGELOG and `docs/v0.1.2-report.md`).
+They are marked "in v0.1.2" until the acceptance run checks them on the
+live demo.
+
 | Id | Status | Found | Request |
 |---|---|---|---|
 | S20 | Stage 2 (not in v0.1.1) | 2026-12-14, D3 acceptance of v0.1.0 | Parse form date/time inputs in the business time zone, not the device zone |
@@ -29,24 +34,25 @@ them on the live demo.
 | S31 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
 | S32 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
 | S33 | **fixed in v0.1.1**, verified 2026-12-15 (5-page PDF) | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
-| S35 | open: **bug (money)** | 2026-12-15, v0.1.1 re-run | The scroll wheel over a focused number input changes its value (25.00 → 24.99) |
-| S36 | open: UX | 2026-12-15 | Success messages appear at the top of the page while the user is at the bottom |
-| S37 | open: **bug (integrity)** | 2026-12-15 | A vehicle with an active rental can be set to Available/Maintenance from Fleet, bypassing the return |
-| S38 | open | 2026-12-15 | Cancelled-bookings list shows device-zone times first, business-zone times on revisit |
-| S39 | open: **investigate (money)** | 2026-12-15 | Checkout asked for a $200 deposit; Finance shows Deposit Held $0.00 |
-| S40 | open: UX | 2026-12-15 | Payment Amount and past-booking "Rental charged" don't pre-fill from the computed figure |
-| S41 | open | 2026-12-15 | Past-booking payment methods omit Check; should use the business's till methods |
+| S35 | in v0.1.2, to verify | 2026-12-15, v0.1.1 re-run | The scroll wheel over a focused number input changes its value (25.00 → 24.99) |
+| S36 | in v0.1.2, to verify | 2026-12-15 | Success messages appear at the top of the page while the user is at the bottom |
+| S37 | in v0.1.2, to verify | 2026-12-15 | A vehicle with an active rental can be set to Available/Maintenance from Fleet, bypassing the return |
+| S38 | in v0.1.2, to verify | 2026-12-15 | Cancelled-bookings list shows device-zone times first, business-zone times on revisit |
+| S39 | in v0.1.2, to verify (not a money bug: the deposit was held; Finance now shows it) | 2026-12-15 | Checkout asked for a $200 deposit; Finance shows Deposit Held $0.00 |
+| S40 | in v0.1.2, to verify | 2026-12-15 | Payment Amount and past-booking "Rental charged" don't pre-fill from the computed figure |
+| S41 | in v0.1.2, to verify | 2026-12-15 | Past-booking payment methods omit Check; should use the business's till methods |
 | S42 | Stage 2 | 2026-12-15 | Phone numbers are not normalised on save |
-| S43 | open: layout | 2026-12-15 | The agreement window's top is clipped under the demo banner |
-| S44 | open: performance | 2026-12-15 | Dashboard KPIs show "—" for 5–9 s on first load |
-| S45 | open: UX | 2026-12-15 | Required fields without a marker; browser bubbles instead of inline errors |
-| S46 | open: layout | 2026-12-15 | Small alignment, truncation and casing issues |
-| S47 | open: responsive | 2026-12-15 | Clipping and horizontal scroll at ~1078 px; input font size below 768 px |
+| S43 | in v0.1.2, to verify | 2026-12-15 | The agreement window's top is clipped under the demo banner |
+| S44 | in v0.1.2, to verify | 2026-12-15 | Dashboard KPIs show "—" for 5–9 s on first load |
+| S45 | in v0.1.2, to verify | 2026-12-15 | Required fields without a marker; browser bubbles instead of inline errors |
+| S46 | in v0.1.2, to verify | 2026-12-15 | Small alignment, truncation and casing issues |
+| S47 | in v0.1.2, to verify | 2026-12-15 | Clipping and horizontal scroll at ~1078 px; input font size below 768 px |
 | S48 | deferred (design decision) | 2026-12-15 | Breakpoints, mobile tables, visual refresh, dead auth CSS |
 | S49 | Stage 2 (policy) | 2026-12-15 | Early-return billing as a business setting |
-| S50 | open: print | 2026-12-15, v0.1.1 PDF | Keeping sections whole leaves large blank areas; the agreement is now 5 pages |
-| S51 | open: **bug (money)** | 2026-12-15, v0.1.1 PDF | Agreement Date in follows the extension, but its charges stay at checkout ($135 printed, $205 owed) |
-| S52 | open: wording | 2026-12-15, v0.1.1 PDF | Owner signature caption nests parentheses |
+| S50 | in v0.1.2, to verify (3 pages) | 2026-12-15, v0.1.1 PDF | Keeping sections whole leaves large blank areas; the agreement is now 5 pages |
+| S51 | in v0.1.2, to verify | 2026-12-15, v0.1.1 PDF | Agreement Date in follows the extension, but its charges stay at checkout ($135 printed, $205 owed) |
+| S52 | in v0.1.2, to verify | 2026-12-15, v0.1.1 PDF | Owner signature caption nests parentheses |
+| S53 | deferred (design; decide with S48) | 2026-12-16 | The app asks for the Inter font but never loads it, so most visitors see a fallback font |
 
 ## S20 — parse date/time inputs in the business time zone
 
@@ -407,3 +413,17 @@ name itself ends in parentheses.
 **Requested:** "Demo Car Rental Co. — Demo Car Rental Company (sample
 business)", that is, the display name, an em dash, then the legal name.
 Test with a legal name that contains parentheses.
+
+---
+
+## S53 — the Inter font is requested but never loaded (design, deferred)
+
+**Seen:** the app's styles ask for the Inter font, but nothing loads it,
+so most visitors (on Windows, where Inter is not installed) see a
+fallback font.
+
+**Requested:** decide deliberately, together with S48 (layout system):
+either self-host Inter (for example `next/font/local`, which serves the
+font from the app's own origin and keeps the Content Security Policy as
+it is), or switch on purpose to a system font stack and drop the Inter
+request. Deferred until the owner decides on the design.
