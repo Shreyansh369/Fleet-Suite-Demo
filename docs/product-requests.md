@@ -6,24 +6,44 @@ for the owner to carry over to the Fleet-Suite-Production session. The
 demo moves to the tag that contains the change (docs/updating.md).
 
 Numbers continue the product's own list (`docs/stage-1-report.md` at
-v0.1.0 ends at S19).
+v0.1.0 ends at S19). S34 is the product's own (a `users` rules item it
+found while making v0.1.1), so this list goes on at S35.
+
+**v0.1.1** (pinned since 2026-12-15) contains the fixes for S19 and
+S21–S33; the acceptance re-run of 2026-12-15 (docs/acceptance.md) checked
+them on the live demo.
 
 | Id | Status | Found | Request |
 |---|---|---|---|
-| S20 | open: for the Stage 2 list | 2026-12-14, D3 acceptance of v0.1.0 | Parse form date/time inputs in the business time zone, not the device zone |
-| S21 | open: **bug** | 2026-12-14, D3 | Return form: the default return time is below the input's minimum, so "Complete return" is blocked |
-| S22 | open: **bug (money)** | 2026-12-14, D3 | Payment tab: "Outstanding before fees" leaves out return charges |
-| S23 | open: layout (not a bug) | 2026-12-14, D3 | Agreement: more space between each signature label and the next signature line |
-| S24 | open: **bug (reporting)** | 2026-12-14, D3 | Finance: a past rental is counted by the date it was recorded, not the rental's dates |
-| S25 | open: minor | 2026-12-14, D3 | Finance: long-hire rent is labelled "Rental Extension" |
-| S26 | open | 2026-12-14, D3 | Fleet: Rented/Overdue can be set by hand and then disagree with the rentals (Fleet Overdue 1, dashboard Overdue 2) |
-| S27 | open | 2026-12-14, D3 | Staff: the administrator's own row offers Suspend |
-| S28 | open: UX | 2026-12-14, D3 | Screen fixes: customer save message, checkout payment fields, return damage icon, Extend preview, Staff load time |
-| S29 | open: demo data | 2026-12-14, D3 | Demo dataset: two customers share each of two names |
-| S30 | open: optional | 2026-12-14, D3 | Login: demo account cards sign in directly in one click |
-| S31 | open: **bug** | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
-| S32 | open: **bug** | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
-| S33 | open: print | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
+| S20 | Stage 2 (not in v0.1.1) | 2026-12-14, D3 acceptance of v0.1.0 | Parse form date/time inputs in the business time zone, not the device zone |
+| S21 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 | Return form: the default return time is below the input's minimum, so "Complete return" is blocked |
+| S22 | **fixed in v0.1.1**, verified 2026-12-15 ($205 = $205) | 2026-12-14, D3 | Payment tab: "Outstanding before fees" leaves out return charges |
+| S23 | fixed in v0.1.1 (CHANGELOG); not re-checked | 2026-12-14, D3 | Agreement: more space between each signature label and the next signature line |
+| S24 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 | Finance: a past rental is counted by the date it was recorded, not the rental's dates |
+| S25 | **fixed in v0.1.1**, verified 2026-12-15 (casing: S46) | 2026-12-14, D3 | Finance: long-hire rent is labelled "Rental Extension" |
+| S26 | **fixed in v0.1.1**, verified 2026-12-15 (see also S37) | 2026-12-14, D3 | Fleet: Rented/Overdue can be set by hand and then disagree with the rentals (Fleet Overdue 1, dashboard Overdue 2) |
+| S27 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 | Staff: the administrator's own row offers Suspend |
+| S28 | **fixed in v0.1.1**, verified 2026-12-15; Staff load time not reproducible (2.4 s), closed | 2026-12-14, D3 | Screen fixes: customer save message, checkout payment fields, return damage icon, Extend preview, Staff load time |
+| S29 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 | Demo dataset: two customers share each of two names |
+| S30 | Stage 2 (not in v0.1.1) | 2026-12-14, D3 | Login: demo account cards sign in directly in one click |
+| S31 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
+| S32 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
+| S33 | fixed in v0.1.1; **PDF check pending** (owner) | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
+| S35 | open: **bug (money)** | 2026-12-15, v0.1.1 re-run | The scroll wheel over a focused number input changes its value (25.00 → 24.99) |
+| S36 | open: UX | 2026-12-15 | Success messages appear at the top of the page while the user is at the bottom |
+| S37 | open: **bug (integrity)** | 2026-12-15 | A vehicle with an active rental can be set to Available/Maintenance from Fleet, bypassing the return |
+| S38 | open | 2026-12-15 | Cancelled-bookings list shows device-zone times first, business-zone times on revisit |
+| S39 | open: **investigate (money)** | 2026-12-15 | Checkout asked for a $200 deposit; Finance shows Deposit Held $0.00 |
+| S40 | open: UX | 2026-12-15 | Payment Amount and past-booking "Rental charged" don't pre-fill from the computed figure |
+| S41 | open | 2026-12-15 | Past-booking payment methods omit Check; should use the business's till methods |
+| S42 | Stage 2 | 2026-12-15 | Phone numbers are not normalised on save |
+| S43 | open: layout | 2026-12-15 | The agreement window's top is clipped under the demo banner |
+| S44 | open: performance | 2026-12-15 | Dashboard KPIs show "—" for 5–9 s on first load |
+| S45 | open: UX | 2026-12-15 | Required fields without a marker; browser bubbles instead of inline errors |
+| S46 | open: layout | 2026-12-15 | Small alignment, truncation and casing issues |
+| S47 | open: responsive | 2026-12-15 | Clipping and horizontal scroll at ~1078 px; input font size below 768 px |
+| S48 | deferred (design decision) | 2026-12-15 | Breakpoints, mobile tables, visual refresh, dead auth CSS |
+| S49 | Stage 2 (policy) | 2026-12-15 | Early-return billing as a business setting |
 
 ## S20 — parse date/time inputs in the business time zone
 
@@ -207,3 +227,124 @@ split across page breaks.
 Test: a print-media check (for example Playwright `emulateMedia({ media:
 "print" })`) that the banner is hidden and the demo line appears only in
 demo mode.
+
+---
+
+The following were found in the acceptance re-run of v0.1.1 on the live
+demo (2026-12-15, browser checks by Claude in Chrome for the owner; all
+data invented). They are not in v0.1.1.
+
+## S35 — the scroll wheel changes money inputs (bug, money)
+
+**Seen:** with a number input focused, turning the mouse wheel over it
+changed the value: a cleaning charge of 25.00 became 24.99 without the
+user noticing.
+
+**Requested:** the wheel never changes a money or odometer input (for
+example, blur on wheel, or a text input with `inputmode="decimal"` and
+explicit parsing). Applies to every money and odometer field. Test: a
+wheel event over each such focused input leaves its value unchanged.
+
+## S36 — success messages appear off-screen
+
+**Seen:** "Booking confirmed", "Return completed", "Payment recorded" and
+"Record past booking" render at the top of the page while the user is at
+the bottom, so nothing visible happens. (S28 fixed this for the customer
+form only.)
+
+**Requested:** one pattern for every success message: shown where the
+user is (a toast, or scrolled into view), on every form.
+
+## S37 — a rented vehicle can be made Available from Fleet (bug, integrity)
+
+**Seen:** a vehicle that is Rented or Overdue (it has an active rental)
+can be set to Available or Maintenance from the Fleet status selector,
+which bypasses the return. S26 stopped setting Rented/Overdue by hand;
+this is the reverse direction.
+
+**Requested:** refuse a status change on a vehicle with an active rental,
+in the Firestore rules and in the screen; only the return frees it.
+Tests: a rules test (the change is refused, an administrator included) and
+an e2e check that the selector is disabled.
+
+## S38 — cancelled-bookings times change zone on revisit
+
+**Seen:** the cancelled-bookings list first showed a time in the device
+zone (Dec 10, 1:44 PM IST), then in the business zone (3:14 AM) when
+revisited. Relates to S20.
+
+**Requested:** always format in the business zone, including the first
+render.
+
+## S39 — deposit taken at checkout, not shown in Finance (investigate, money)
+
+**Seen:** checkout showed a $200.00 deposit due; Finance shows Deposit
+Held $0.00 for DEMO-119 and DEMO-104.
+
+**Requested:** find out whether the deposit is not recorded, recorded
+under another heading, or not counted by Finance; then make checkout and
+Finance agree. Test with a checkout that takes a deposit.
+
+## S40 — payment amounts don't pre-fill
+
+**Seen:** the Payment tab's Amount and the past booking's "Rental charged"
+start empty, although the computed rent or total is known.
+
+**Requested:** pre-fill them with the computed figure, still editable.
+
+## S41 — past-booking payment methods omit Check
+
+**Seen:** the past-booking form offers fewer payment methods than the till
+(no Check). **Requested:** use the business's enabled till methods.
+
+## S42 — phone numbers are not normalised (Stage 2)
+
+Phone numbers are stored as typed. Deferred to Stage 2.
+
+## S43 — agreement window clipped under the demo banner
+
+**Seen:** the top of the agreement window is hidden under the demo banner.
+**Requested:** offset the window (or the banner) so its top is visible.
+
+## S44 — dashboard KPIs blank for 5–9 s on first load
+
+**Seen:** on first load the dashboard KPIs show "—" for 5 to 9 seconds.
+
+**Requested:** investigate the load path (which reads, in what order, and
+whether one waits on another), fix what is slow, and show skeleton
+placeholders while loading. Compare with the Staff finding in S28 (one
+measurement there pointed at the connection, not the query).
+
+## S45 — required fields and error messages
+
+**Seen:** some required fields have no required marker (Issuing country,
+Extension note), and errors appear as the browser's own bubbles.
+**Requested:** mark every required field, and show inline errors.
+
+## S46 — small layout issues
+
+- The discount Reason input sits lower than "USD off".
+- The checkout card fields are misaligned.
+- The customer form's close X is on a line of its own.
+- Dashboard dates are cut off ("Dec 15, 20…").
+- "Long-Hire Rent" on screen vs "Long-hire rent" in the code and
+  CHANGELOG: pick one casing.
+
+## S47 — responsive layout
+
+- At about 1078 px the fifth Finance KPI card is clipped with a
+  horizontal scroll, and History clips its Status column. No page should
+  scroll horizontally between 1024 and 1440 px.
+- Below 768 px, inputs must use a font size of at least 16 px, so iOS
+  doesn't zoom in on focus.
+
+## S48 — layout system (deferred; design decision later)
+
+Consolidate the 13 CSS breakpoints, show tables as row cards on phones,
+a visual refresh, and remove the dead generations of auth CSS. Deferred
+until the owner decides on the design.
+
+## S49 — early-return billing (Stage 2, policy)
+
+An early return bills the full booked (or extended) days. Make
+early-return billing a business setting. Deferred to Stage 2.
