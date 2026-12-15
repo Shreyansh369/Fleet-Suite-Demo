@@ -28,7 +28,7 @@ them on the live demo.
 | S30 | Stage 2 (not in v0.1.1) | 2026-12-14, D3 | Login: demo account cards sign in directly in one click |
 | S31 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
 | S32 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
-| S33 | fixed in v0.1.1; **PDF check pending** (owner) | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
+| S33 | **fixed in v0.1.1**, verified 2026-12-15 (5-page PDF) | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
 | S35 | open: **bug (money)** | 2026-12-15, v0.1.1 re-run | The scroll wheel over a focused number input changes its value (25.00 → 24.99) |
 | S36 | open: UX | 2026-12-15 | Success messages appear at the top of the page while the user is at the bottom |
 | S37 | open: **bug (integrity)** | 2026-12-15 | A vehicle with an active rental can be set to Available/Maintenance from Fleet, bypassing the return |
@@ -44,6 +44,9 @@ them on the live demo.
 | S47 | open: responsive | 2026-12-15 | Clipping and horizontal scroll at ~1078 px; input font size below 768 px |
 | S48 | deferred (design decision) | 2026-12-15 | Breakpoints, mobile tables, visual refresh, dead auth CSS |
 | S49 | Stage 2 (policy) | 2026-12-15 | Early-return billing as a business setting |
+| S50 | open: print | 2026-12-15, v0.1.1 PDF | Keeping sections whole leaves large blank areas; the agreement is now 5 pages |
+| S51 | open: **bug (money)** | 2026-12-15, v0.1.1 PDF | Agreement Date in follows the extension, but its charges stay at checkout ($135 printed, $205 owed) |
+| S52 | open: wording | 2026-12-15, v0.1.1 PDF | Owner signature caption nests parentheses |
 
 ## S20 — parse date/time inputs in the business time zone
 
@@ -348,3 +351,59 @@ until the owner decides on the design.
 
 An early return bills the full booked (or extended) days. Make
 early-return billing a business setting. Deferred to Stage 2.
+
+---
+
+The following were found on the agreement printed from v0.1.1 (owner,
+2026-12-15, a 5-page PDF of DEMO-119). S31, S32 and S33 passed on paper;
+a typed renter name prints "NAME ENTERED, NOT SIGNED", as designed.
+
+## S50 — the printed agreement has large blank areas (print)
+
+**Seen:** since S33 keeps every section whole across page breaks, the
+agreement prints on 5 pages, with page 1 half empty.
+
+**Requested:** aim for 3–4 pages. Let the vehicle section and the
+gas/charges section share a page, reduce vertical spacing in print, and
+keep `break-inside: avoid` only on small boxes (signature blocks, single
+rows), not on long sections. Keep the S33 print test, and add a page-count
+check to it.
+
+## S51 — agreement dates and charges disagree after an extension (bug, money)
+
+**Seen:** DEMO-119's agreement shows **Date in 12/19**, the extended
+return date, but its charges list only Daily $135.00. There's no
+extension (+$45.00) and no Detailing/cleaning ($25.00), and the TOTAL is
+$135.00 while $205.00 is owed.
+
+**Code at v0.1.1** (`lib/services/firestore-client.ts`): the agreement's
+`dateIn` is taken from the live rental, `toIso(rental.expectedReturnAt)`
+(around lines 2453 and 4192), which an extension moves; its `charges` are
+read from the agreement's stored `charges` (around line 2330), which are
+written at checkout and not updated by an extension or a return. So
+one half of the agreement follows the rental and the other half doesn't.
+
+**Requested:** dates and charges must agree. Either:
+- the printed agreement reflects extensions and return charges (the
+  owner's preference), while the frozen approved version stays
+  unchanged; or
+- it stays the checkout contract and does not move its dates.
+
+Decide from the original design in the code (what the approved, frozen
+version is meant to record), document the decision in the product's
+docs, and test it: an agreement printed after an extension and a return
+with a charge shows dates and a total that match what is owed (or, for
+the second option, the checkout date and total).
+
+## S52 — owner signature caption nests parentheses (wording)
+
+**Seen:** the caption renders "Demo Car Rental Co. (Demo Car Rental
+Company (sample business))".
+
+**Code at v0.1.1:** `businessNameLine` (`lib/agreement.ts`, around line
+253) returns `` `${displayName} (${legalName})` ``, and the demo's legal
+name itself ends in parentheses.
+
+**Requested:** "Demo Car Rental Co. — Demo Car Rental Company (sample
+business)", that is, the display name, an em dash, then the legal name.
+Test with a legal name that contains parentheses.
