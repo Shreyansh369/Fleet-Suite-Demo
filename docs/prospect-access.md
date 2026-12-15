@@ -56,7 +56,9 @@ It uses only flows that work in the pinned version.
 5. **Sign out and sign in as Administrator.** Approvals holds a
    cancellation, a backdated return, a daily-rate discount and a payment
    correction. Approve the discount and open the booking: it is re-priced.
-   A rejection needs a note.
+   A rejection needs a note. If Approvals is empty, another visitor got
+   there first — make a discount request as Operations staff (Bookings →
+   daily-rate discount) and approve it as Administrator.
 6. **Finance.** Invoiced, received, expenses, margin and outstanding for
    the period; open a bill and print it (the browser's Print, or Save as
    PDF).
