@@ -24,7 +24,9 @@ Nothing in this repository ever writes to Fleet-Suite-Production.
      that is fine here.
 
 3. **A PR in this repository changes `product-version`** to the new tag (and
-   whatever step 2 requires), from a branch, never directly on `main`.
+   whatever step 2 requires), from a branch, never directly on `main`. The
+   test "the pin is one release tag" (`tests/misc.test.mjs`) names the
+   pinned tag too, so the same PR updates it.
    A Claude Code session does this on its session branch; it does not push
    until you say "push".
 
