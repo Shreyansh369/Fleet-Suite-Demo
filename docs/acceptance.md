@@ -181,3 +181,29 @@ node scripts\local-reset.mjs --apply
 |---|---|---|---|---|
 | 2026-12-14 | v0.1.0 | owner (browser checks by Claude in Chrome, normal tab) | **1–9 pass** (roles = §5). §4 agreement PDF passed (owner: 4-page PDF opens, renter signature shows). §6 passed (67 KB / 10 KB uploads; owner: a 4000 × 3000 picture was shrunk to ≤ 1,600 px and ≤ 350 KB; every upload in folder `fleet-suite-demo` with a random name). §8 passed (owner: `local-reset.mjs` dry run listed the QA data, e.g. customers 41 → 40; `--apply` wrote 647 documents, both verifiers held; then 40 customers, no Test Prospect, DEMO-118 back to seed, DEMO-119/120 gone, both logins work). §9: hash matches the live build-info project; demo logins on production not testable yet (no production instance exists), to repeat when one is live | first deploy (D3); waited for indexes; device in Asia/Calcutta (S20). Product bugs S21, S22, S24, S31, S32; smaller issues S23 (layout), S25–S30, S33 (print) in docs/product-requests.md. Cloudinary uploads are not removed by a reset (docs/runbook.md) |
 | 2026-12-15 | v0.1.1 | owner (browser checks by Claude in Chrome) | Deploy (D3 flow from the owner's PC): smoke test version 0.1.1, commit 213ed2f8b6f9; reset wrote 646 documents, both verifiers held. Re-run of the fixed items, **all pass**: quick check (Overdue: Dashboard 2, Fleet 2), S21, S22 ($205 = $205), S24, S25, S26, S27, S28a–d, S29, S31, S32. S28e `/staff`: list visible after 2.4 s; `Listen/channel` 200 in 310–358 ms; nothing pending or failed; no console errors; not reproducible, closed. S33 **passed** (owner, 5-page PDF: no banner or notice text, "DEMO — SAMPLE DOCUMENT, NOT VALID" in both headers, no section split); S31 and S32 confirmed on paper; a typed renter name prints "NAME ENTERED, NOT SIGNED" | Test data left until the next reset: customer Chrome Tester; DEMO-119 returned with $205 outstanding; $270 cash rent on DEMO-102; past rental DEMO-120. New requests S35–S52 in docs/product-requests.md (money: S35, S39, S51; integrity: S37) |
+
+---
+
+## Automation (D4)
+
+Every workflow ran once successfully on 2026-12-15, after `docs/setup.md`
+parts E1–G (deploy key, `demo` environment, `protect-main` ruleset with
+the required checks `repo-tests` and `verify-pin`, Workload Identity
+Federation, `DEMO_AUTOMATION_ENABLED=true`). Pin: v0.1.1.
+
+| Workflow | Trigger | Result | Run |
+|---|---|---|---|
+| `verify-pin` | push of PR #9's branch | success, about 2.5 min (product checkout through the read-only deploy key, `pnpm verify` with the rules tests, dummy demo build, build-info check, `build:check`) | [run](https://github.com/Shreyansh369/Fleet-Suite-Demo/actions/runs/49553173074/job/152572625471) |
+| `deploy-demo` | started by hand on `main` | success, 71 s (WIF login, deploy of rules, indexes and hosting, smoke test, reset, verify) | [run](https://github.com/Shreyansh369/Fleet-Suite-Demo/actions/runs/49554351039/job/152576802059) |
+| `reset-demo` | started by hand on `main` | success, 45 s (WIF login, reset, verify) | [run](https://github.com/Shreyansh369/Fleet-Suite-Demo/actions/runs/49555782650/job/152581850379) |
+
+- **WIF:** the deployer service account needed only the six roles in
+  `docs/setup.md` F3; no `roles/firebase.viewer`, and no key exists
+  (`keys list` returned 0 items).
+- **Schedule:** Actions → reset-demo shows the schedule `0 */6 * * *`,
+  enabled. The 60-day rule and the monthly check are in `docs/runbook.md`.
+- **Test data:** the `deploy-demo` reset removed the data left by the
+  v0.1.1 run (customer Chrome Tester, DEMO-119, the DEMO-102 payment,
+  DEMO-120).
+- From now on, the demo resets every 6 hours without the owner; the local
+  `local-reset.mjs` stays available for a reset between runs.

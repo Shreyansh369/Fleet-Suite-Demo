@@ -16,8 +16,9 @@ have no Firebase, Google or GitHub-settings access and never do these steps.
 All commands are for **Windows Command Prompt** (`cmd.exe`), not
 PowerShell. Paste one block at a time.
 
-**Status (2026-12-15):** A–D done (D3); E0–E3, F and G done (D4). The
-workflow runs that close D4 are recorded in `docs/acceptance.md`.
+**Status (2026-12-15):** A–D done (D3); E0–E3, F and G done, and D4
+complete: every workflow has run once successfully (`docs/acceptance.md`,
+"Automation (D4)").
 
 The demo project id is `fleet-suite-demo`, served at
 `https://fleet-suite-demo.web.app`. Nothing here needs a billing account; if
