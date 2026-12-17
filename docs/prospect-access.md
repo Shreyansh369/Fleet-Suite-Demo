@@ -2,7 +2,7 @@
 
 What to send a prospect, and what they can and cannot do in the demo.
 Everything here matches the product version pinned in `product-version`
-(v0.1.1) and its `docs/feature-parity.md`. When the pin moves, check this
+(v0.2.0) and its `docs/feature-parity.md`. When the pin moves, check this
 page against the new version's `docs/demo-integration.md` (its "Suggested
 5-minute tour") and update it in the same PR.
 

@@ -48,7 +48,7 @@ and the shared password): **Operations staff**
 From the repository folder (Command Prompt):
 
 ```bat
-node scripts\smoke.mjs --project fleet-suite-demo --version 0.1.0
+node scripts\smoke.mjs --project fleet-suite-demo --version 0.2.0
 node scripts\check-target.mjs --project fleet-suite-demo
 ```
 
