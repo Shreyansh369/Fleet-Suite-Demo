@@ -290,7 +290,7 @@ Fleet-Suite-Demo → Settings → Environments → **New environment** → `demo
   | `DEMO_OPS_PASSWORD` | the same shared demo password |
 
   The two password secrets must equal `DEMO_PASSWORD_HINT`, or the one-click
-  sign-in fills in a password that does not work; every workflow checks this
+  sign-in signs in with a password that does not work; every workflow checks this
   before seeding (`scripts/check-demo-env.mjs`).
 
 ### E3. Protect `main`

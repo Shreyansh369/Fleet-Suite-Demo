@@ -36,10 +36,12 @@ into the PR that moved the pin.
   their **dates**, not their hours, and do not report hour offsets as
   failures.
 
-The two demo logins are on the login page (one click fills in the email
-and the shared password): **Operations staff**
-`demo-ops@fleet-suite-demo.example.com` and **Administrator**
-`demo-admin@fleet-suite-demo.example.com`.
+The two demo logins are on the login page, under "Try the demo as": the
+**Staff** button signs in as **Operations staff**
+`demo-ops@fleet-suite-demo.example.com` and the **Admin** button as
+**Administrator** `demo-admin@fleet-suite-demo.example.com`. One click
+signs in with the shared password; there is no separate **Sign in**
+press.
 
 ---
 
@@ -48,7 +50,7 @@ and the shared password): **Operations staff**
 From the repository folder (Command Prompt):
 
 ```bat
-node scripts\smoke.mjs --project fleet-suite-demo --version 0.2.0
+node scripts\smoke.mjs --project fleet-suite-demo --version 0.2.1
 node scripts\check-target.mjs --project fleet-suite-demo
 ```
 
@@ -64,11 +66,13 @@ node scripts\check-target.mjs --project fleet-suite-demo
 Open the site in a private/incognito window.
 
 - [ ] A **demo banner** is visible on the login screen and after signing in.
-- [ ] The login screen shows both demo accounts and "Password: …".
-- [ ] One click on **Operations staff**, then **Sign in** → the dashboard.
-- [ ] Sign out; one click on **Administrator**, then **Sign in** → the
-      dashboard, with **Finance**, **Settings**, **Staff** and
-      **Approvals** in the navigation.
+- [ ] The login screen shows "Try the demo as" with **Admin** and
+      **Staff** buttons, and "Password for both: …".
+- [ ] One click on **Staff** signs in (no separate **Sign in** press) →
+      the dashboard, as Operations staff.
+- [ ] Sign out; one click on **Admin** signs in → the dashboard, with
+      **Finance**, **Settings**, **Staff** and **Approvals** in the
+      navigation.
 
 ## 3. Operations walk-through
 
@@ -93,14 +97,14 @@ Signed in as **Operations staff**. Each line names the
 
 ## 4. Administrator walk-through
 
-Sign out; sign in as **Administrator**.
+Sign out; one click on **Admin** on the login page.
 
 | | Step | Parity row |
 |---|---|---|
 | [ ] | **Approvals** lists your cancellation and discount requests, plus the seeded backdated return and payment correction | Approvals |
 | [ ] | **Reject** is disabled until a note is typed | Approvals |
 | [ ] | Approve the **cancellation** → the booking appears in the cancelled list | Bookings, Approvals |
-| [ ] | Approve the **discount** → open the booking: the quote is re-priced | Discounts |
+| [ ] | Approve the **discount** → the message and the booking show the rental days re-priced (seeded DEMO-110: $320.00 → $280.00; on a hire where a weekly or monthly rate is cheaper, the message says the price does not change) | Discounts |
 | [ ] | Open an **agreement** → print to PDF works; the approved seeded agreement is frozen | Agreements & rental file |
 | [ ] | **Finance** loads: invoiced, received, expenses, margin, outstanding for the month; your expense counts; **open a bill** | Finance, Expenses |
 | [ ] | **Settings** screen loads (business name, currency, time zone, terms) | Settings |
