@@ -69,7 +69,7 @@ and `DEMO_OPS_PASSWORD` (set on the accounts by the seed).
    (deploy-demo does this itself).
 5. Update `docs/prospect-access.md` and any email template.
 
-Between steps 3 and 4 the one-click sign-in fills in the new password while
+Between steps 3 and 4 the one-click sign-in uses the new password while
 the accounts still have the old one; do both steps together.
 
 ## A prospect locked or changed a demo account

@@ -2,7 +2,7 @@
 
 What to send a prospect, and what they can and cannot do in the demo.
 Everything here matches the product version pinned in `product-version`
-(v0.2.0) and its `docs/feature-parity.md`. When the pin moves, check this
+(v0.2.1) and its `docs/feature-parity.md`. When the pin moves, check this
 page against the new version's `docs/demo-integration.md` (its "Suggested
 5-minute tour") and update it in the same PR.
 
@@ -12,15 +12,16 @@ page against the new version's `docs/demo-integration.md` (its "Suggested
 
 **URL:** https://fleet-suite-demo.web.app
 
-**Logins.** The login page has a button for each demo account. One click
-fills in the email and the shared password, then the visitor presses
-**Sign in**. The password is shown on the login page itself, so it is not
+**Logins.** The login page has a "Try the demo as" button for each demo
+account: **Admin** and **Staff**. One click signs in with that account
+and the shared password; there is no separate **Sign in** press. The
+password is shown on the login page itself, so it is not
 repeated here or in emails (when it is rotated, nothing here goes stale).
 
 | Role | Email | Can |
 |---|---|---|
-| Operations staff | `demo-ops@fleet-suite-demo.example.com` | Bookings, checkout, return, payments, customers, fleet, expenses; cancellations and discounts become requests for an administrator |
-| Administrator | `demo-admin@fleet-suite-demo.example.com` | Everything operations staff can, plus Approvals, Finance, Staff and Settings |
+| Operations staff (**Staff** button) | `demo-ops@fleet-suite-demo.example.com` | Bookings, checkout, return, payments, customers, fleet, expenses; cancellations and discounts become requests for an administrator |
+| Administrator (**Admin** button) | `demo-admin@fleet-suite-demo.example.com` | Everything operations staff can, plus Approvals, Finance, Staff and Settings |
 
 Operations staff cannot open Finance or Settings: the menu hides them, and
 the screens and the database refuse them.
@@ -39,7 +40,8 @@ who is signed in at a reset may need to reload the page.
 
 It uses only flows that work in the pinned version.
 
-1. **Sign in as Operations staff.** The dashboard shows the fleet counts,
+1. **Click Staff** under "Try the demo as" on the login page; that one
+   click signs in as Operations staff. The dashboard shows the fleet counts,
    the rentals out (two of them overdue) and the upcoming pickups.
 2. **Book an Available vehicle.** Fleet → filter **Available** → pick one
    that is still Available (other visitors may have booked some) → book it
@@ -53,9 +55,12 @@ It uses only flows that work in the pinned version.
    a payment (the long hire that is overdue shows rent accrued since its
    paid-through date). Then return the new rental with a cleaning charge;
    the balance shows on the Payment tab.
-5. **Sign out and sign in as Administrator.** Approvals holds a
-   cancellation, a backdated return, a daily-rate discount and a payment
-   correction. Approve the discount and open the booking: it is re-priced.
+5. **Sign out and click Admin** on the login page; that one click signs
+   in as Administrator. Approvals holds a cancellation, a backdated
+   return, a daily-rate discount and a payment correction. Approve the
+   discount on DEMO-110 (a four-day hire, $10 off its $80.00 daily
+   rate): the message and the booking show the rental days re-priced
+   from $320.00 to $280.00.
    A rejection needs a note. If Approvals is empty, another visitor got
    there first — make a discount request as Operations staff (Bookings →
    daily-rate discount) and approve it as Administrator.
@@ -101,26 +106,33 @@ version; do not suggest otherwise):
 
 ## Text for a cold email
 
-Plain text, ready to paste. Replace the last line's bracket with your
-own sign-off.
+Plain text, ready to paste. It is sent from the owner's personal Gmail
+under the owner's own name, so it names no company domain; the signature is
+fixed (do not change it without the owner). The body stays under 150
+words and claims only features in the pinned version (no refunds, no
+online booking for customers, no integrations).
 
 ```text
-Fleet Suite is a web application for small vehicle-rental businesses: fleet, customers, bookings, checkout and return, payments, approvals and finance in one place.
+Hello,
 
-Demo: https://fleet-suite-demo.web.app
-Logins (the password is shown on the login page):
-- Operations staff: demo-ops@fleet-suite-demo.example.com
-- Administrator: demo-admin@fleet-suite-demo.example.com
+Fleet Suite is web software for small vehicle-rental businesses: fleet, customers, bookings, checkout and return, payments, approvals and finance in one place.
+
+Try it at https://fleet-suite-demo.web.app. On the login page, click Staff or Admin under "Try the demo as"; one click signs you in.
 
 A 5-minute tour:
-- As Operations staff, look at the dashboard, then book a vehicle that is Available.
+- As Staff, look at the dashboard, then book a vehicle that is Available.
 - Check it out: odometer, fuel, a damage mark and a drawn signature.
 - Take a payment, then return the vehicle with a cleaning charge.
-- Sign in as Administrator and approve the discount request in Approvals.
+- Sign out, click Admin, and approve the discount request in Approvals.
 - Open Finance, print a bill, and look through Settings.
 
 The demo is shared with other visitors and resets every 6 hours, so please use invented details only. Times are shown in New York time.
 
-If you have questions or would like a walkthrough, reply to this email.
-[Your name]
+If you would like a walkthrough, reply to this email.
+
+Shreyansh Kandpal
+Fleet Suite — rental operations software
+Demo: https://fleet-suite-demo.web.app
+Lalbaug, Manjalpur, Vadodara, Gujarat 390004, India
+Not relevant? Reply "no" and I won't contact you again.
 ```

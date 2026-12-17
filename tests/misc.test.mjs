@@ -30,7 +30,7 @@ test("ADC: the file is found where gcloud keeps it on Windows and Linux", () => 
 });
 
 test("the pin is one release tag", () => {
-  assert.equal(readPin(), "v0.2.0");
+  assert.equal(readPin(), "v0.2.1");
   assert.equal(parsePin("v1.2.3\r\n"), "v1.2.3");
   for (const bad of ["", "main", "v1.2", "v1.2.3\nv1.2.4", "1.2.3", "v1.2.3; rm -rf /"]) {
     assert.throws(() => parsePin(bad), undefined, bad);

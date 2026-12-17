@@ -130,7 +130,7 @@ export function readEnvFile(file) {
  *
  * `passwords` (CI only) are DEMO_ADMIN_PASSWORD / DEMO_OPS_PASSWORD
  * from secrets: both must equal the public password hint, or the
- * one-click sign-in fills in a password that does not work.
+ * one-click sign-in signs in with a password that does not work.
  */
 export function checkDemoValues(values, { purpose, emulator = false, needPassword = false, passwords } = {}) {
   const problems = [];

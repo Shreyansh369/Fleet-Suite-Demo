@@ -30,7 +30,7 @@ the live demo.
 | S27 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 | Staff: the administrator's own row offers Suspend |
 | S28 | **fixed in v0.1.1**, verified 2026-12-15; Staff load time not reproducible (2.4 s), closed | 2026-12-14, D3 | Screen fixes: customer save message, checkout payment fields, return damage icon, Extend preview, Staff load time |
 | S29 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 | Demo dataset: two customers share each of two names |
-| S30 | Stage 2 (not in v0.1.1) | 2026-12-14, D3 | Login: demo account cards sign in directly in one click |
+| S30 | **done in v0.2.0** (UI-5, "Try the demo as" Admin/Staff), checked in the v0.2.1 code; product doc fix requested (below) | 2026-12-14, D3 | Login: demo account cards sign in directly in one click |
 | S31 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement never names the business (displayName/legalName) |
 | S32 | **fixed in v0.1.1**, verified 2026-12-15 | 2026-12-14, D3 (PDF) | Agreement odometer labels ignore the distance unit default |
 | S33 | **fixed in v0.1.1**, verified 2026-12-15 (5-page PDF) | 2026-12-14, D3 (PDF) | Agreement print: banner over page 1, sections split across pages, no demo marking |
@@ -195,6 +195,14 @@ shared password; the visitor then presses *Sign in*
 (`docs/demo-integration.md`, suggested tour). **Optional request:** sign in
 directly on the click. A contract change for the demo only if the login
 flow's behaviour changes.
+
+**Done in v0.2.0 (UI-5):** "Try the demo as" **Admin** / **Staff** sign
+in on the click (`components/login-form.tsx` calls the form's own
+sign-in from `onPick`; checked at v0.2.1). **Doc fix requested:** the
+product's `docs/demo-integration.md` at v0.2.1, "Suggested 5-minute
+tour" step 1, still says "one click on the login page fills in the email
+and password; then press Sign in". Please change it to say one click
+signs in. This repository's docs already describe the one-click flow.
 
 ---
 
